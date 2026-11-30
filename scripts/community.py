@@ -395,6 +395,7 @@ def creator_slug(author):
 def effect_contents(effects, author, folder):
     slug = creator_slug(author)
     return [{"id": f"{slug}.{effect['id']}", "name": effect["name"].strip(), "version": effect.get("version", 1),
+             **({"minVersion": effect["minVersion"]} if "minVersion" in effect else {}),
              "thumbnail": f"{folder}thumbs/{effect_picture_names(effect['id'])[0]}", "hero": f"{folder}thumbs/{effect_picture_names(effect['id'])[1]}"}
             for effect in effects]
 
@@ -431,6 +432,11 @@ def check_effect(source, effect):
                 raise Rejected(f"{source}: choice {param['id']!r} needs options and a default index")
     if "version" in effect and (not is_non_bool_int(effect["version"]) or effect["version"] < 1):
         raise Rejected(f"{source}: version must be a positive integer")
+    if "minVersion" in effect and (not is_non_bool_int(effect["minVersion"]) or effect["minVersion"] < 1):
+        raise Rejected(f"{source}: minVersion must be a positive integer (the AbsentMotion versionCode the effect needs)")
+    passes = effect.get("passes", [])
+    if not isinstance(passes, list) or len(passes) > 8 or any(not isinstance(p, dict) or len(str(p.get("sksl", "")).encode("utf-8")) > EFFECT_SKSL_LIMIT for p in passes):
+        raise Rejected(f"{source}: passes must be a list of at most 8 passes, each shader at most 64 KB")
     return effect
 
 
@@ -1271,6 +1277,9 @@ def selftest():
         (root / "index.json").write_text(saved_index, encoding="utf-8")
         assert check_repo(root) == []
 
+        assert effect_contents([{"id": "later", "name": "Later", "version": 2, "minVersion": 63}], "Someone", "effects/x/")[0]["minVersion"] == 63
+        expect_rejected(lambda: check_effect("later.json", {"id": "later", "name": "Later", "category": "color", "params": [], "sksl": "half4 main(float2 p) { return half4(1); }", "minVersion": 0}),
+                        "minVersion must be a positive integer")
         effect = {"id": "simple-duotone", "name": "Simple Duotone", "category": "color", "author": "Someone", "description": "Two colors", "version": 1,
                   "params": [{"id": "amount", "type": "float", "default": 1, "min": 0, "max": 1}], "sksl": "uniform shader image;\nhalf4 main(float2 p) { return image.eval(p); }\n"}
         effect_json = root / "duotone.json"

@@ -54,6 +54,13 @@ To try it, open **Effects > Added > + Add effect** in AbsentMotion and pick the 
 | `sksl` | yes | The shader, up to 64 KB. Lines are separated by `\n` inside the JSON string. |
 | `description` | no | One or two sentences about what the effect does. If it is inspired by an effect in another app, say so here. |
 | `licence` | no | The licence people can use the effect under, for example `CC BY 4.0`. |
+| `minVersion` | no | The AbsentMotion version code the effect needs. Older apps leave the effect out of a pack. Effects that use the fields below need 63. |
+| `passes` | no | Up to 8 passes drawn before `sksl`. `{"target": "glow", "sksl": "..."}` draws into a picture the later shaders read as `uniform shader glow;`; add `"downsample": 2` (up to 8) to draw it smaller. `{"target": "soft", "blur": "amount"}` is a Gaussian blur of the layer, as strong as the setting `amount`. |
+| `repeat` | no | A setting id: the whole effect runs that many times (1 to 10), each time on its own result. |
+| `when` | no | `{"param": "amount", "above": 0.001}`: the shader only runs while the setting is above the number, otherwise the layer passes through. Also allowed in each pass. |
+| `images` | no | Up to 8 small pictures, `{"noise": "<PNG in base64>"}`, read in the shaders as `uniform shader noise;` with coordinates from 0 to 1. |
+
+A shader can also read the picture under the layer with `uniform shader backdrop;` (version code 63 and later).
 
 ### Settings
 
