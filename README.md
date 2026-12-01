@@ -48,6 +48,8 @@ Every picture in the Community tab shows the item itself.
 | `<id>.webp` | in lists and on tiles | 192 × 192 | WebP, still or animated (up to 3 seconds and 90 frames) | 150 KB |
 | `<id>.hero.webp` | at the top of the effect's page | 720 × 720 | WebP, still | 150 KB |
 
+- A pack of several effects is shown with the thumbnail of one of its effects: `cover` in its `item.json` names it (`add --cover <id>`; without it, `add` picks the effect with the most detailed thumbnail). A pack may instead have its own picture, `thumb.webp` (WebP, at most 4 MB, `add --thumbnail <file>`), named by `thumbnail` in its `item.json`.
+
   `scripts/community.py` refuses an effect whose pictures are missing, the wrong size or kind, or too big.
 
 ## Layout
@@ -69,6 +71,7 @@ effects/<name>/<name>.json      one effect (at most 512 KB)
 effects/<name>/<name>.abmfx      effect pack, a ZIP of .json effects (at most 512 KB)
 effects/<name>/thumbs/<id>.webp       small effect thumbnail (192 x 192, at most 150 KB)
 effects/<name>/thumbs/<id>.hero.webp  large effect thumbnail (720 x 720, at most 150 KB)
+effects/<name>/thumb.webp       optional picture of a pack (at most 4 MB)
 effects/<name>/item.json        effect details
 scripts/community.py            maintainer script
 .github/workflows/check.yml     CI workflow

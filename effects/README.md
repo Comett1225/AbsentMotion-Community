@@ -49,7 +49,7 @@ To try it, open **Effects > Added > + Add effect** in AbsentMotion and pick the 
 | `author` | yes | Your creator name. The app puts your effects in a folder with this name, and the name is part of how the app tells effects apart. Keep it the same for all your effects. |
 | `version` | yes | A whole number, starting at 1. Raise it every time you share an update, so the app offers **Update** instead of adding a second copy. |
 | `name` | yes | The name shown in the Effects Library, up to 80 characters. |
-| `category` | yes | Where the effect also appears: `color`, `blur`, `distort`, `stylize`, `noise`, `repeat`, `key`, `move`, `beat`, `3d`, `text` or `other`. Anything else becomes `other`. |
+| `category` | yes | Where the effect also appears, using Alight Motion's categories: `color` (Color & Light), `drawing` (Drawing & Edge), `blur`, `distort` (Distortion/Warp), `procedural`, `3d`, `move` (Move/Transform), `repeat`, `key` (Matte/Mask/Key), `opacity` (Opacity/Visibility), `text` or `other`. Anything else becomes `other`. |
 | `params` | yes | The settings, up to 32 (see below). Use `[]` for none. |
 | `sksl` | yes | The shader, up to 64 KB. Lines are separated by `\n` inside the JSON string. |
 | `description` | no | One or two sentences about what the effect does. If it is inspired by an effect in another app, say so here. |

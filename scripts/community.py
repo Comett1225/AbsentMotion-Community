@@ -26,7 +26,7 @@ EFFECT_THUMB_LIMIT = 150 * 1024
 EFFECT_HERO_LIMIT = 150 * 1024
 EFFECT_THUMB_FRAMES = 90
 EFFECT_THUMB_MS = 3000
-EFFECT_CATEGORIES = frozenset({"color", "blur", "distort", "stylize", "noise", "repeat", "key", "move", "beat", "3d", "text", "other"})
+EFFECT_CATEGORIES = frozenset({"color", "drawing", "blur", "distort", "procedural", "3d", "move", "repeat", "key", "opacity", "text", "other"})
 EFFECT_PARAM_TYPES = frozenset({"float", "angle", "point", "color", "switch", "choice", "text"})
 MANIFEST_LIMIT = 1 * 1024 * 1024
 THUMB_LIMIT = 4 * 1024 * 1024
@@ -103,6 +103,7 @@ INDEX_FIELDS = (
     "minVersion",
     "credit",
     "contents",
+    "cover",
     "official",
 )
 
@@ -481,11 +482,21 @@ def read_effects(path, official=False):
     return effects, raw_bytes, size, hashlib.sha256(raw_bytes).hexdigest()
 
 
-def add_effect(path, root=ROOT, creator=None, description=None, tags=None, title=None, credit=None, thumbs=None, official=False):
+def auto_cover(thumbs, effects):
+    return max(effects, key=lambda effect: (thumbs / effect_picture_names(effect["id"])[0]).stat().st_size)["id"]
+
+
+def add_effect(path, root=ROOT, creator=None, description=None, tags=None, title=None, credit=None, thumbs=None, official=False, cover=None, thumbnail=None):
     effects, raw_bytes, size, sha256 = read_effects(path, official)
     if thumbs is None:
         raise Rejected(f"{path.name}: effects need thumbnails; pass --thumbs with a folder holding <id>.webp and <id>.hero.webp for every effect")
     check_effect_pictures(thumbs, effects)
+    if cover is not None and cover not in {effect["id"] for effect in effects}:
+        raise Rejected(f"{path.name}: --cover {cover} is not an effect of this pack")
+    if thumbnail is not None:
+        thumb_bytes = thumbnail.read_bytes()
+        if not thumb_bytes or len(thumb_bytes) > THUMB_LIMIT or not is_webp(thumb_bytes[:12]):
+            raise Rejected(f"{thumbnail.name}: the pack picture must be a WebP of at most 4 MB")
     first = effects[0]
     authors = {(effect.get("author") or "").strip().lower() for effect in effects}
     if len(authors) > 1:
@@ -537,6 +548,12 @@ def add_effect(path, root=ROOT, creator=None, description=None, tags=None, title
     if clean_credit:
         info["credit"] = clean_credit
     info["contents"] = effect_contents(effects, first.get("author"), f"effects/{name}/")
+    if thumbnail is not None:
+        (folder / "thumb.webp").write_bytes(thumb_bytes)
+        info["thumbnail"] = f"effects/{name}/thumb.webp"
+    if len(effects) > 1:
+        cover_id = cover or auto_cover(thumbs, effects)
+        info["cover"] = next(entry["id"] for entry, effect in zip(info["contents"], effects) if effect["id"] == cover_id)
     if official:
         info["official"] = True
     (folder / "item.json").write_text(json.dumps(info, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -635,7 +652,7 @@ def add_preset(path, root=ROOT, creator=None, description=None, tags=None):
     return f"presets/{name}"
 
 
-def add_item(path, root=ROOT, creator=None, description=None, tags=None, title=None, credit=None, thumbs=None, official=False):
+def add_item(path, root=ROOT, creator=None, description=None, tags=None, title=None, credit=None, thumbs=None, official=False, cover=None, thumbnail=None):
     suffix = path.suffix.lower()
     if suffix == ".absproj":
         if creator is not None or description is not None or tags is not None or title is not None or credit is not None or thumbs is not None:
@@ -646,7 +663,7 @@ def add_item(path, root=ROOT, creator=None, description=None, tags=None, title=N
             raise Rejected(f"{path.name}: --title, --credit and --thumbs only apply to effects")
         return add_preset(path, root, creator=creator, description=description, tags=tags)
     if suffix in (".abmfx", ".json"):
-        return add_effect(path, root, creator=creator, description=description, tags=tags, title=title, credit=credit, thumbs=thumbs, official=official)
+        return add_effect(path, root, creator=creator, description=description, tags=tags, title=title, credit=credit, thumbs=thumbs, official=official, cover=cover, thumbnail=thumbnail)
     raise Rejected(f"{path.name}: expected a .absproj bundle, an .xml preset, or an .abmfx or .json effect")
 
 
@@ -747,6 +764,9 @@ def check_item_metadata(info, expected_kind, folder_prefix, problems):
         min_version = info["minVersion"]
         if not is_non_bool_int(min_version) or min_version < 1:
             problems.append(f"{folder_prefix}item.json: minVersion must be a positive integer")
+
+    if "cover" in info and (expected_kind != "effect" or info["cover"] not in {entry.get("id") for entry in info.get("contents") or [] if isinstance(entry, dict)}):
+        problems.append(f"{folder_prefix}item.json: cover must be the id of one of the pack's effects")
 
     if expected_kind in ("preset", "effect"):
         for key in ("width", "height", "lengthMs"):
@@ -862,9 +882,8 @@ def check_item_folder(root, kind_dir_name, expected_kind, folder, problems):
             problems.append(f"{folder_prefix}item.json: presets have no thumbnail; the app draws the picture itself")
         if (folder / "thumb.webp").exists():
             problems.append(f"{folder_prefix}: presets have no thumb.webp; the app draws the picture itself")
-    elif expected_kind == "effect":
-        if thumb_rel is not None or (folder / "thumb.webp").exists():
-            problems.append(f"{folder_prefix}: effects have no thumb.webp or thumbnail field; every effect has its pictures in thumbs/")
+    elif expected_kind == "effect" and thumb_rel is None and (folder / "thumb.webp").exists():
+        problems.append(f"{folder_prefix}: thumb.webp is only allowed with a thumbnail field in item.json")
     elif thumb_rel is not None:
         thumb_error = validate_repo_path(thumb_rel, folder_prefix)
         if thumb_error:
@@ -1316,9 +1335,16 @@ def selftest():
         assert any("stray entry thumbs/extra.webp" in problem for problem in check_repo(root))
         (hero_file.parent / "extra.webp").unlink()
         (root / "effects/simple-duotone/thumb.webp").write_bytes(fake_webp(EFFECT_THUMB_SIDE))
-        assert any("effects have no thumb.webp" in problem for problem in check_repo(root))
+        assert any("thumb.webp is only allowed with a thumbnail field" in problem for problem in check_repo(root))
         (root / "effects/simple-duotone/thumb.webp").unlink()
         assert check_repo(root) == []
+        duotone = json.loads((root / "effects/simple-duotone/item.json").read_text())
+        cover_problems = []
+        check_item_metadata(dict(duotone, cover="someone.missing"), "effect", "effects/simple-duotone/", cover_problems)
+        assert any("cover must be the id" in problem for problem in cover_problems)
+        cover_problems = []
+        check_item_metadata(dict(duotone, cover=duotone["contents"][0]["id"]), "effect", "effects/simple-duotone/", cover_problems)
+        assert cover_problems == []
         assert creator_slug("After Motion Z") == "after-motion-z" and creator_slug("") == "unknown" and creator_slug("مصمم").startswith("u")
         try:
             add_item(effect_json, root, thumbs=thumbs)
@@ -1387,6 +1413,8 @@ def build_parser():
     add_parser.add_argument("--credit", help="credit line for an effect pack, for example 'Inspired by After Motion Z' (at most 120 characters)")
     add_parser.add_argument("--official", action="store_true", help="an effect pack from the AbsentMotion team (up to 500 effects and 8 MB), shown at the top of More Effects in AbsentMotion 5.4 and later")
     add_parser.add_argument("--thumbs", type=Path, help="folder with every effect's thumbnails: <id>.webp (192x192) and <id>.hero.webp (720x720)")
+    add_parser.add_argument("--cover", help="for a pack: the id of the effect whose thumbnail stands for the pack (default: the effect with the most detailed thumbnail)")
+    add_parser.add_argument("--thumbnail", type=Path, help="for a pack: its own WebP picture (at most 4 MB), shown instead of an effect's thumbnail")
 
     subparsers.add_parser("index", help="rebuild index.json from all item.json files")
     subparsers.add_parser("check", help="verify item files, metadata, paths, READMEs, and index.json")
@@ -1434,6 +1462,8 @@ def main():
                     credit=args.credit,
                     thumbs=args.thumbs,
                     official=args.official,
+                    cover=args.cover,
+                    thumbnail=args.thumbnail,
                 )
                 print(f"added {added_folder}")
             except Rejected as rejected:

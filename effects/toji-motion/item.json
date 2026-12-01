@@ -2053,5 +2053,6 @@
   }
  ],
  "official": true,
- "minVersion": 61
+ "minVersion": 61,
+ "cover": "toji-motion.2d-tunnel"
 }

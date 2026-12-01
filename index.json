@@ -2057,6 +2057,7 @@
      "hero": "effects/toji-motion/thumbs/zig-zag.hero.webp"
     }
    ],
+   "cover": "toji-motion.2d-tunnel",
    "official": true
   },
   {
@@ -2226,7 +2227,8 @@
      "thumbnail": "effects/transitions-dissolves-glitch/thumbs/dd-outline-draw.webp",
      "hero": "effects/transitions-dissolves-glitch/thumbs/dd-outline-draw.hero.webp"
     }
-   ]
+   ],
+   "cover": "duplex.dd-glitch-styles"
   },
   {
    "kind": "effect",
@@ -2377,7 +2379,8 @@
      "thumbnail": "effects/shake-motion-repeat/thumbs/dd-float-shake.webp",
      "hero": "effects/shake-motion-repeat/thumbs/dd-float-shake.hero.webp"
     }
-   ]
+   ],
+   "cover": "duplex.dd-auto-shake"
   },
   {
    "kind": "effect",
@@ -2515,7 +2518,8 @@
      "thumbnail": "effects/glow-light-fire/thumbs/dd-soft-glow.webp",
      "hero": "effects/glow-light-fire/thumbs/dd-soft-glow.hero.webp"
     }
-   ]
+   ],
+   "cover": "duplex.dd-flame-aura"
   },
   {
    "kind": "effect",
@@ -2673,7 +2677,8 @@
      "thumbnail": "effects/distort-3d-text/thumbs/dd-bubble-lens.webp",
      "hero": "effects/distort-3d-text/thumbs/dd-bubble-lens.hero.webp"
     }
-   ]
+   ],
+   "cover": "duplex.dd-wave-warp"
   },
   {
    "kind": "effect",
@@ -2831,7 +2836,8 @@
      "thumbnail": "effects/color-looks-keying/thumbs/dd-solid-color.webp",
      "hero": "effects/color-looks-keying/thumbs/dd-solid-color.hero.webp"
     }
-   ]
+   ],
+   "cover": "duplex.dd-papercut"
   },
   {
    "kind": "effect",
@@ -2863,7 +2869,8 @@
      "thumbnail": "effects/fun-pack/thumbs/candy-glow.webp",
      "hero": "effects/fun-pack/thumbs/candy-glow.hero.webp"
     }
-   ]
+   ],
+   "cover": "absentmotion.jelly-wobble"
   }
  ]
 }
