@@ -3,6 +3,103 @@
  "version": 2,
  "items": [
   {
+   "kind": "bundle",
+   "name": "super-fat-kit",
+   "title": "super fat kit",
+   "creator": "Community",
+   "description": "Kit that bulges and stretches a clip into a super fat look. The kit is in the group: put your own clip in it, or ungroup it.",
+   "tags": [
+    "Template",
+    "Effects"
+   ],
+   "added": "2026-12-02T21:36:14Z",
+   "file": "bundles/super-fat-kit/super-fat-kit.absproj",
+   "bytes": 605350,
+   "sha256": "982e02fa6b2dd764ea28af93f6712a4f3a52eb842599169db7d63d104e04c3df",
+   "thumbnail": "bundles/super-fat-kit/thumb.webp",
+   "width": 720,
+   "height": 540,
+   "lengthMs": 6517
+  },
+  {
+   "kind": "effect",
+   "name": "realistic-fire",
+   "title": "Realistic Fire",
+   "creator": "Bakon/GPT",
+   "description": "Realistic fire ig so have fun.",
+   "tags": [
+    "Fire",
+    "Procedural"
+   ],
+   "added": "2026-12-02T21:35:28Z",
+   "file": "effects/realistic-fire/realistic-fire.json",
+   "bytes": 5810,
+   "sha256": "8a3627438398eb52028add26cc62451e863d0d1e8996a4819298385bab4897ef",
+   "contents": [
+    {
+     "id": "bakon-gpt.realistic-fire",
+     "name": "Realistic Fire",
+     "version": 2,
+     "thumbnail": "effects/realistic-fire/thumbs/realistic-fire.webp",
+     "hero": "effects/realistic-fire/thumbs/realistic-fire.hero.webp"
+    }
+   ]
+  },
+  {
+   "kind": "bundle",
+   "name": "spotify-ish-playlist-cover",
+   "title": "Spotify-ish playlist cover",
+   "creator": "VodoLast",
+   "description": "Spotify kinda playlist cover. You can change the gradient color or image. Just remove the text before exporting",
+   "added": "2026-12-02T21:34:26Z",
+   "file": "bundles/spotify-ish-playlist-cover/spotify-ish-playlist-cover.absproj",
+   "bytes": 9840,
+   "sha256": "74ae88baa05c92da660df4c52ed8d157b44320f2d82b0231c9fab30dc8002244",
+   "thumbnail": "bundles/spotify-ish-playlist-cover/thumb.webp",
+   "width": 1440,
+   "height": 1440,
+   "lengthMs": 99
+  },
+  {
+   "kind": "bundle",
+   "name": "preview-1282-yaroslav-version-v3-by-yaroslav",
+   "title": "preview 1282 (Yaroslav Version V3 by Yaroslav)",
+   "creator": "yaroslav",
+   "description": "I made this please don't steal this, thansk🙏",
+   "tags": [
+    "Edit",
+    "Effects",
+    "Template"
+   ],
+   "added": "2026-12-02T21:34:26Z",
+   "file": "bundles/preview-1282-yaroslav-version-v3-by-yaroslav/preview-1282-yaroslav-version-v3-by-yaroslav.absproj",
+   "bytes": 442691,
+   "sha256": "541b8078754b4fa98570b1c31d5b27208d6e46299396a1cbc01cc232d72a7b85",
+   "thumbnail": "bundles/preview-1282-yaroslav-version-v3-by-yaroslav/thumb.webp",
+   "width": 1920,
+   "height": 1080,
+   "lengthMs": 10290
+  },
+  {
+   "kind": "bundle",
+   "name": "mmv-film-favorit",
+   "title": "[MMV] Film Favorit",
+   "creator": "Hada",
+   "description": "just my old edit",
+   "tags": [
+    "Edit",
+    "Effects"
+   ],
+   "added": "2026-12-02T21:34:26Z",
+   "file": "bundles/mmv-film-favorit/mmv-film-favorit.absproj",
+   "bytes": 11673227,
+   "sha256": "9db8b284d025231e00a42651ad8406895d095780313443b006a7f7e8cc42a92b",
+   "thumbnail": "bundles/mmv-film-favorit/thumb.webp",
+   "width": 1280,
+   "height": 720,
+   "lengthMs": 25040
+  },
+  {
    "kind": "effect",
    "name": "toji-motion",
    "title": "Toji Motion",

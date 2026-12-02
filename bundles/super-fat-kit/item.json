@@ -1,0 +1,28 @@
+{
+ "kind": "bundle",
+ "name": "super-fat-kit",
+ "title": "super fat kit",
+ "description": "Kit that bulges and stretches a clip into a super fat look. The kit is in the group: put your own clip in it, or ungroup it.",
+ "tags": [
+  "Template",
+  "Effects"
+ ],
+ "creator": "Community",
+ "madeWith": "5.4.4",
+ "width": 720,
+ "height": 540,
+ "fps": 60,
+ "lengthMs": 6517,
+ "thumbnailMs": 2500,
+ "effects": [
+  "absent.backdrop",
+  "absent.innerbulge",
+  "absent.stretchaxis"
+ ],
+ "licence": "CC BY 4.0",
+ "added": "2026-12-02T21:36:14Z",
+ "file": "bundles/super-fat-kit/super-fat-kit.absproj",
+ "bytes": 605350,
+ "sha256": "982e02fa6b2dd764ea28af93f6712a4f3a52eb842599169db7d63d104e04c3df",
+ "thumbnail": "bundles/super-fat-kit/thumb.webp"
+}

@@ -1,0 +1,99 @@
+{
+  "id": "realistic-fire",
+  "name": "Realistic Fire",
+  "category": "procedural",
+  "description": "Realistic fire ig so have fun.",
+  "author": "Bakon/GPT",
+  "licence": "CC BY 4.0",
+  "version": 2,
+  "params": [
+    {
+      "id": "flameHeight",
+      "label": "Flame Height",
+      "type": "float",
+      "default": 220,
+      "min": 24,
+      "max": 900,
+      "step": 1,
+      "pixels": true,
+      "unit": "px"
+    },
+    {
+      "id": "flameWidth",
+      "label": "Flame Width",
+      "type": "float",
+      "default": 280,
+      "min": 24,
+      "max": 1800,
+      "step": 1,
+      "pixels": true,
+      "unit": "px"
+    },
+    {
+      "id": "basePosition",
+      "label": "Emitter Position",
+      "type": "float",
+      "default": 0.84,
+      "min": 0.1,
+      "max": 1,
+      "step": 0.001,
+      "percent": true
+    },
+    {
+      "id": "turbulence",
+      "label": "Turbulence",
+      "type": "float",
+      "default": 0.85,
+      "min": 0,
+      "max": 1.5,
+      "step": 0.01
+    },
+    {
+      "id": "speed",
+      "label": "Animation Speed",
+      "type": "float",
+      "default": 1,
+      "min": 0,
+      "max": 3,
+      "step": 0.01
+    },
+    {
+      "id": "detail",
+      "label": "Flame Detail",
+      "type": "float",
+      "default": 1,
+      "min": 0.4,
+      "max": 2.5,
+      "step": 0.01
+    },
+    {
+      "id": "smoke",
+      "label": "Smoke Amount",
+      "type": "float",
+      "default": 0.18,
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "percent": true
+    },
+    {
+      "id": "heat",
+      "label": "Heat / Brightness",
+      "type": "float",
+      "default": 1,
+      "min": 0.2,
+      "max": 1.8,
+      "step": 0.01
+    },
+    {
+      "id": "seed",
+      "label": "Variation",
+      "type": "float",
+      "default": 7,
+      "min": 0,
+      "max": 1000,
+      "step": 1
+    }
+  ],
+  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float flameHeight;\nuniform float flameWidth;\nuniform float basePosition;\nuniform float turbulence;\nuniform float speed;\nuniform float detail;\nuniform float smoke;\nuniform float heat;\nuniform float seed;\n\nfloat fireHash(float2 p) {\n    p = fract(p * float2(123.34, 456.21) + seed * 0.013);\n    p += dot(p, p + 45.32);\n    return fract(p.x * p.y);\n}\n\nfloat fireNoise(float2 p) {\n    float2 i = floor(p);\n    float2 f = fract(p);\n    float2 u = f * f * (3.0 - 2.0 * f);\n    float a = fireHash(i);\n    float b = fireHash(i + float2(1.0, 0.0));\n    float c = fireHash(i + float2(0.0, 1.0));\n    float d = fireHash(i + float2(1.0, 1.0));\n    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);\n}\n\nhalf4 main(float2 coord) {\n    half4 original = image.eval(coord);\n    float safeHeight = max(flameHeight, 1.0);\n    float baseY = clamp(basePosition, 0.05, 1.0) * size.y;\n    float rise = baseY - coord.y;\n    if (rise <= 0.0 || rise > safeHeight * 1.08) return original;\n\n    float v = rise / safeHeight;\n    float t = time * speed;\n    float width = max(flameWidth, 2.0);\n    float scale = max(28.0, width * 0.16) / max(detail, 0.4);\n    float2 p = float2(coord.x / scale + seed * 0.19, v * 4.4 - t * 0.62);\n\n    // Two smooth value-noise samples shape the flame. No pixel grid or iterative ray marching.\n    float n1 = fireNoise(p);\n    float n2 = fireNoise(p * float2(2.05, 2.35) + float2(17.2, t * 0.37 + 5.1));\n\n    float halfWidth = max(width * 0.5 * (1.0 - 0.34 * v), 1.0);\n    float drift = ((n1 - 0.5) * 0.68 + (n2 - 0.5) * 0.32) * turbulence;\n    float ripple = sin((coord.x / max(scale * 1.7, 1.0) + n1 * 2.6 + seed) * 2.4 + t * 1.75) * 0.10;\n    float displacedX = (coord.x - size.x * 0.5) / halfWidth + drift * (0.22 + 0.52 * v) + ripple * turbulence;\n    float edge = abs(displacedX);\n    float contour = edge + (n2 - 0.5) * turbulence * 0.68;\n    float tongues = 1.0 - smoothstep(0.68, 1.02, contour);\n    float topFade = 1.0 - smoothstep(0.86, 1.08, v);\n    float baseFade = smoothstep(0.0, 0.035, v);\n\n    // A single alpha sample reads the emitter strip. This replaces the old 16-tap vertical scan.\n    float sourceX = clamp(coord.x - drift * width * 0.10, 0.0, max(size.x - 1.0, 0.0));\n    float sourceAlpha = float(image.eval(float2(sourceX, clamp(baseY, 0.0, max(size.y - 1.0, 0.0)))).a);\n    float flameA = clamp(tongues * topFade * baseFade * sourceAlpha * heat, 0.0, 0.96);\n\n    float temperature = clamp(0.92 - v * 0.42 - edge * 0.38 + (n2 - 0.5) * 0.16, 0.0, 1.0);\n    float3 flameColor = mix(float3(0.24, 0.006, 0.001), float3(0.80, 0.035, 0.002), smoothstep(0.03, 0.30, temperature));\n    flameColor = mix(flameColor, float3(1.0, 0.22, 0.008), smoothstep(0.28, 0.56, temperature));\n    flameColor = mix(flameColor, float3(1.0, 0.62, 0.055), smoothstep(0.53, 0.78, temperature));\n    flameColor = mix(flameColor, float3(1.0, 0.94, 0.70), smoothstep(0.77, 0.98, temperature));\n\n    // Smoke reuses the existing noise fields instead of evaluating another noise stack.\n    float smokeNoise = mix(n1, n2, 0.55);\n    float smokeBody = smoothstep(0.42, 0.78, smokeNoise + (n1 - 0.5) * 0.12);\n    float smokeA = smokeBody * smoothstep(0.55, 0.98, v) * (1.0 - tongues * 0.72) * smoke * sourceAlpha * 0.28;\n    float3 smokeColor = mix(float3(0.055, 0.048, 0.043), float3(0.22, 0.19, 0.16), smokeNoise);\n\n    // Premultiplied-alpha compositing: smoke behind the flame, original layer underneath.\n    float originalA = float(original.a);\n    float3 originalRGB = float3(original.rgb);\n    float afterSmokeA = smokeA + originalA * (1.0 - smokeA);\n    float3 afterSmokeRGB = smokeColor * smokeA + originalRGB * (1.0 - smokeA);\n    float outA = flameA + afterSmokeA * (1.0 - flameA);\n    float3 outRGB = flameColor * flameA + afterSmokeRGB * (1.0 - flameA);\n    return half4(half3(outRGB), half(outA));\n}"
+}

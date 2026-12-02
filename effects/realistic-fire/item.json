@@ -1,0 +1,24 @@
+{
+ "kind": "effect",
+ "name": "realistic-fire",
+ "title": "Realistic Fire",
+ "creator": "Bakon/GPT",
+ "description": "Realistic fire ig so have fun.",
+ "tags": [
+  "Fire",
+  "Procedural"
+ ],
+ "added": "2026-12-02T21:35:28Z",
+ "file": "effects/realistic-fire/realistic-fire.json",
+ "bytes": 5810,
+ "sha256": "8a3627438398eb52028add26cc62451e863d0d1e8996a4819298385bab4897ef",
+ "contents": [
+  {
+   "id": "bakon-gpt.realistic-fire",
+   "name": "Realistic Fire",
+   "version": 2,
+   "thumbnail": "effects/realistic-fire/thumbs/realistic-fire.webp",
+   "hero": "effects/realistic-fire/thumbs/realistic-fire.hero.webp"
+  }
+ ]
+}

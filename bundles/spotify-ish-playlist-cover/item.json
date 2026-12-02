@@ -1,0 +1,20 @@
+{
+ "kind": "bundle",
+ "name": "spotify-ish-playlist-cover",
+ "title": "Spotify-ish playlist cover",
+ "description": "Spotify kinda playlist cover. You can change the gradient color or image. Just remove the text before exporting",
+ "creator": "VodoLast",
+ "madeWith": "5.3.3",
+ "width": 1440,
+ "height": 1440,
+ "fps": 60,
+ "lengthMs": 99,
+ "thumbnailMs": 83,
+ "effects": [],
+ "licence": "CC BY 4.0",
+ "added": "2026-12-02T21:34:26Z",
+ "file": "bundles/spotify-ish-playlist-cover/spotify-ish-playlist-cover.absproj",
+ "bytes": 9840,
+ "sha256": "74ae88baa05c92da660df4c52ed8d157b44320f2d82b0231c9fab30dc8002244",
+ "thumbnail": "bundles/spotify-ish-playlist-cover/thumb.webp"
+}

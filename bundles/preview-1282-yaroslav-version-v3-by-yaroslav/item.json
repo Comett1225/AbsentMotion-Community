@@ -1,0 +1,30 @@
+{
+ "kind": "bundle",
+ "name": "preview-1282-yaroslav-version-v3-by-yaroslav",
+ "title": "preview 1282 (Yaroslav Version V3 by Yaroslav)",
+ "description": "I made this please don't steal this, thansk🙏",
+ "tags": [
+  "Edit",
+  "Effects",
+  "Template"
+ ],
+ "creator": "yaroslav",
+ "madeWith": "5.3.2",
+ "width": 1920,
+ "height": 1080,
+ "fps": 24,
+ "lengthMs": 10290,
+ "thumbnailMs": 5145,
+ "effects": [
+  "absent.huesaturation",
+  "absent.invert",
+  "user.your-name.tv-simulator-plus",
+  "user.your-name.vegas-mirror"
+ ],
+ "licence": "CC BY 4.0",
+ "added": "2026-12-02T21:34:26Z",
+ "file": "bundles/preview-1282-yaroslav-version-v3-by-yaroslav/preview-1282-yaroslav-version-v3-by-yaroslav.absproj",
+ "bytes": 442691,
+ "sha256": "541b8078754b4fa98570b1c31d5b27208d6e46299396a1cbc01cc232d72a7b85",
+ "thumbnail": "bundles/preview-1282-yaroslav-version-v3-by-yaroslav/thumb.webp"
+}
