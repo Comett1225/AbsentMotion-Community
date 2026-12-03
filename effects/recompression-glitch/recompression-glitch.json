@@ -1,0 +1,146 @@
+{
+  "id": "jlitch-error-glitch",
+  "name": "Recompression Glitch",
+  "category": "drawing",
+  "description": "Recompression-error glitch: recompresses the layer in blocks, then amplifies and blends the error back. Inspired by the Jlitch plugin for After Effects; original shader, not converted from its files.",
+  "author": "KallovayaMassa",
+  "version": 1,
+  "params": [
+    {
+      "id": "quality",
+      "label": "Quality",
+      "type": "float",
+      "default": 20,
+      "min": 1,
+      "max": 100,
+      "step": 1
+    },
+    {
+      "id": "blockSize",
+      "label": "Block Size",
+      "type": "float",
+      "default": 8,
+      "min": 2,
+      "max": 64,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "id": "speed",
+      "label": "Animation Speed",
+      "type": "float",
+      "default": 8,
+      "min": 0,
+      "max": 60,
+      "step": 0.5
+    },
+    {
+      "id": "smoothing",
+      "label": "Temporal Smoothing",
+      "type": "float",
+      "default": 0.5,
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "percent": true
+    },
+    {
+      "id": "grain",
+      "label": "Texture",
+      "type": "float",
+      "default": 0.3,
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "percent": true
+    },
+    {
+      "id": "amplification",
+      "label": "Amplification",
+      "type": "float",
+      "default": 6,
+      "min": 0,
+      "max": 40,
+      "step": 0.1
+    },
+    {
+      "id": "errGamma",
+      "label": "Error Gamma",
+      "type": "float",
+      "default": 1,
+      "min": 0.2,
+      "max": 3,
+      "step": 0.01
+    },
+    {
+      "id": "colorspace",
+      "label": "Error Colorspace",
+      "type": "choice",
+      "default": 0,
+      "options": [
+        "RGB",
+        "YCbCr",
+        "LAB",
+        "HSV",
+        "Luminance"
+      ]
+    },
+    {
+      "id": "threshold",
+      "label": "Error Threshold",
+      "type": "float",
+      "default": 0.01,
+      "min": 0,
+      "max": 0.25,
+      "step": 0.001
+    },
+    {
+      "id": "invert",
+      "label": "Invert Error",
+      "type": "switch",
+      "default": false
+    },
+    {
+      "id": "absolute",
+      "label": "Absolute Error",
+      "type": "switch",
+      "default": false
+    },
+    {
+      "id": "errBlur",
+      "label": "Error Blur",
+      "type": "float",
+      "default": 0,
+      "min": 0,
+      "max": 30,
+      "step": 0.5,
+      "unit": "px"
+    },
+    {
+      "id": "blendMode",
+      "label": "Blend Mode",
+      "type": "choice",
+      "default": 0,
+      "options": [
+        "Add",
+        "Subtract",
+        "Multiply",
+        "Screen",
+        "Overlay",
+        "Difference",
+        "Error Only"
+      ]
+    },
+    {
+      "id": "blendAmount",
+      "label": "Blend Amount",
+      "type": "float",
+      "default": 1,
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "percent": true
+    }
+  ],
+  "sksl": "// Jlitch-style \"recompression error\" glitch for AbsentMotion (SkSL, single pass).\n// Original shader. Inspired by the Jlitch plugin for After Effects; not converted from its files.\n//\n// Idea: the layer is \"recompressed\" per block (JPEG-like: block transform + quantisation,\n// stronger on chroma). The difference between the original and the recompressed pixel\n// is the \"error\". The error is processed (blur, threshold, gamma, grain, amplification)\n// and blended back over the layer.\n\nuniform shader image;\nuniform float2 size;\nuniform float time;\n\nuniform float quality;        // 1..100, lower = more damage\nuniform float blockSize;      // px\nuniform float speed;          // block-grid changes per second, 0 = static\nuniform float smoothing;      // cross-fade between grid changes (stands in for Temporal Smoothing)\nuniform float grain;          // 0..1\nuniform float amplification;  // error gain\nuniform float errGamma;       // error curve\nuniform float colorspace;     // 0 RGB, 1 YCbCr, 2 LAB, 3 HSV, 4 Luminance\nuniform float threshold;      // error below this is dropped\nuniform float invert;         // 0/1\nuniform float absolute;       // 0/1\nuniform float errBlur;        // px\nuniform float blendMode;      // 0 Add,1 Subtract,2 Multiply,3 Screen,4 Overlay,5 Difference,6 Error Only\nuniform float blendAmount;    // 0..1\n\nconst float3 LUMA = float3(0.299, 0.587, 0.114);\n\nfloat hash11(float n) { return fract(sin(n * 12.9898) * 43758.5453); }\nfloat hash21(float2 p) { return fract(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }\n\nfloat3 rgb2ycc(float3 c) {\n    float y = dot(c, LUMA);\n    return float3(y, (c.b - y) * 0.564, (c.r - y) * 0.713);\n}\nfloat3 ycc2rgb(float3 v) {\n    float r = v.x + 1.403 * v.z;\n    float b = v.x + 1.773 * v.y;\n    float g = (v.x - 0.299 * r - 0.114 * b) / 0.587;\n    return float3(r, g, b);\n}\n\nfloat labf(float t) {\n    return t > 0.008856 ? pow(t, 1.0 / 3.0) : 7.787 * t + 16.0 / 116.0;\n}\nfloat3 rgb2lab(float3 c) {\n    float3 l = pow(max(c, float3(0.0)), float3(2.2));\n    float x = (0.4124 * l.r + 0.3576 * l.g + 0.1805 * l.b) / 0.95047;\n    float y =  0.2126 * l.r + 0.7152 * l.g + 0.0722 * l.b;\n    float z = (0.0193 * l.r + 0.1192 * l.g + 0.9505 * l.b) / 1.08883;\n    float fx = labf(x);\n    float fy = labf(y);\n    float fz = labf(z);\n    return float3((116.0 * fy - 16.0) / 100.0, 500.0 * (fx - fy) / 128.0, 200.0 * (fy - fz) / 128.0);\n}\nfloat3 rgb2hsv(float3 c) {\n    float mx = max(c.r, max(c.g, c.b));\n    float mn = min(c.r, min(c.g, c.b));\n    float d = mx - mn;\n    float h = 0.0;\n    if (d > 0.00001) {\n        if (mx == c.r) {\n            h = fract((c.g - c.b) / d / 6.0);\n        } else if (mx == c.g) {\n            h = fract((2.0 + (c.b - c.r) / d) / 6.0);\n        } else {\n            h = fract((4.0 + (c.r - c.g) / d) / 6.0);\n        }\n    }\n    return float3(h, mx > 0.0 ? d / mx : 0.0, mx);\n}\n\n// Unpremultiplied colour at p (edges are clamped so the border does not turn dark).\nfloat3 fetch(float2 p) {\n    p = clamp(p, float2(0.5), size - float2(0.5));\n    half4 c = image.eval(p);\n    float a = float(c.a);\n    return a > 0.0001 ? clamp(float3(c.rgb) / a, 0.0, 1.0) : float3(0.0);\n}\n\nfloat3 qz(float3 x, float3 s) { return floor(x / s + 0.5) * s; }\n\n// Average of two taps inside one quarter of a block, in YCbCr.\nfloat3 quarter(float2 c) {\n    float2 e = float2(0.1, -0.1) * blockSize;\n    return rgb2ycc(0.5 * (fetch(c + e) + fetch(c - e)));\n}\n\n// Block \"recompression\": DC + horizontal + vertical + diagonal terms, quantised.\nfloat3 recompress(float2 p, float2 org, float s) {\n    float bs = blockSize;\n    float2 q = (p - org) / bs;\n    float2 cell = floor(q);\n    float2 f = q - cell;\n    float2 o = org + cell * bs;\n\n    float3 a = quarter(o + bs * float2(0.25, 0.25));\n    float3 b = quarter(o + bs * float2(0.75, 0.25));\n    float3 c = quarter(o + bs * float2(0.25, 0.75));\n    float3 d = quarter(o + bs * float2(0.75, 0.75));\n\n    float3 dc = (a + b + c + d) * 0.25;\n    float3 h  = (b + d - a - c) * 0.25;\n    float3 v  = (c + d - a - b) * 0.25;\n    float3 dg = (a + d - b - c) * 0.25;\n\n    float sDC = 0.02 * s;\n    float sAC = 0.10 * s;\n    float3 chromaW = float3(1.0, 2.5, 2.5);\n    dc = qz(dc, float3(1.0, 2.0, 2.0) * sDC);\n    h  = qz(h,  chromaW * sAC);\n    v  = qz(v,  chromaW * sAC);\n    dg = qz(dg, chromaW * sAC * 1.6);\n\n    float2 sg = clamp((f - 0.5) * 3.0, -1.0, 1.0);\n    float3 ycc = dc + h * sg.x + v * sg.y + dg * sg.x * sg.y;\n    return clamp(ycc2rgb(ycc), 0.0, 1.0);\n}\n\nfloat3 errorSpace(float3 o, float3 r) {\n    int cs = int(colorspace + 0.5);\n    if (cs == 1) return rgb2ycc(o) - rgb2ycc(r);\n    if (cs == 2) return rgb2lab(o) - rgb2lab(r);\n    if (cs == 3) {\n        float3 ho = rgb2hsv(o);\n        float3 hr = rgb2hsv(r);\n        float dh = fract(ho.x - hr.x + 0.5) - 0.5;\n        return float3(dh * min(ho.y, hr.y), ho.y - hr.y, ho.z - hr.z);\n    }\n    if (cs == 4) return float3(dot(o - r, LUMA));\n    return o - r;\n}\n\nfloat2 gridOffset(float k) {\n    return float2(hash11(k * 1.7 + 3.1), hash11(k * 2.3 + 7.9)) * blockSize;\n}\n\nfloat3 errorAt(float2 p, float2 org, float s) {\n    return errorSpace(fetch(p), recompress(p, org, s));\n}\n\nfloat3 errorGrid(float2 p, float s) {\n    if (speed <= 0.0) return errorAt(p, float2(0.0), s);\n    float t = time * speed;\n    float k = floor(t);\n    float fr = t - k;\n    if (smoothing < 0.01) {\n        return errorAt(p, gridOffset(floor(t + 0.5)), s);\n    }\n    float w = mix(step(0.5, fr), smoothstep(0.0, 1.0, fr), smoothing);\n    return mix(errorAt(p, gridOffset(k), s), errorAt(p, gridOffset(k + 1.0), s), w);\n}\n\nfloat3 errorBlurred(float2 p, float s) {\n    if (errBlur < 0.5) return errorGrid(p, s);\n    float r = errBlur;\n    float3 acc = errorGrid(p, s) * 2.0;\n    acc += errorGrid(p + float2(r, 0.0), s);\n    acc += errorGrid(p - float2(r, 0.0), s);\n    acc += errorGrid(p + float2(0.0, r), s);\n    acc += errorGrid(p - float2(0.0, r), s);\n    return acc / 6.0;\n}\n\nfloat curve(float x) {\n    return x > 0.0 ? pow(x / 0.25, errGamma) * 0.25 : 0.0;\n}\n\nfloat ov(float b, float s) {\n    return b < 0.5 ? 2.0 * b * s : 1.0 - 2.0 * (1.0 - b) * (1.0 - s);\n}\n\nhalf4 main(float2 coord) {\n    half4 src = image.eval(coord);\n    float a = float(src.a);\n    if (a <= 0.0001) return half4(0.0);\n    float3 base = clamp(float3(src.rgb) / a, 0.0, 1.0);\n\n    // JPEG-style quality -> quantisation scale\n    float qv = clamp(quality, 1.0, 100.0);\n    float s = max(qv < 50.0 ? 5000.0 / qv : 200.0 - 2.0 * qv, 2.0) / 100.0;\n\n    float3 e = errorBlurred(coord, s);\n\n    float3 sg = sign(e);\n    float3 ae = max(abs(e) - threshold, 0.0);\n    ae = float3(curve(ae.x), curve(ae.y), curve(ae.z));\n\n    if (grain > 0.0) {\n        float gs = max(1.0, blockSize * 0.25);\n        float2 gc = floor(coord / gs) + floor(time * max(speed, 1.0)) * 13.37;\n        float3 nz = float3(hash21(gc), hash21(gc + 17.3), hash21(gc + 41.9)) - 0.5;\n        ae *= max(1.0 + nz * 3.0 * grain, 0.0);\n    }\n\n    e = sg * ae * amplification;\n    if (absolute > 0.5) e = abs(e);\n    if (invert > 0.5) e = -e;\n\n    float3 E = absolute > 0.5 ? (invert > 0.5 ? 1.0 + e : e) : 0.5 + e;\n    E = clamp(E, 0.0, 1.0);\n\n    int m = int(blendMode + 0.5);\n    float3 res;\n    if (m == 0) res = base + e;\n    else if (m == 1) res = base - e;\n    else if (m == 2) res = base * (1.0 + 2.0 * e);\n    else if (m == 3) res = 1.0 - (1.0 - base) * (1.0 - clamp(abs(e), 0.0, 1.0));\n    else if (m == 4) res = float3(ov(base.r, E.r), ov(base.g, E.g), ov(base.b, E.b));\n    else if (m == 5) res = abs(base - E);\n    else res = E;\n\n    res = clamp(mix(base, res, clamp(blendAmount, 0.0, 1.0)), 0.0, 1.0);\n    return half4(half3(res * a), half(a));\n}\n"
+}

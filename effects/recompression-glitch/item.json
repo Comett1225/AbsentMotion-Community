@@ -1,0 +1,25 @@
+{
+ "kind": "effect",
+ "name": "recompression-glitch",
+ "title": "Recompression Glitch",
+ "creator": "KallovayaMassa",
+ "description": "Recompression-error glitch: recompresses the layer in blocks, then amplifies and blends the error back. Inspired by the Jlitch plugin for After Effects; original shader, not converted from its files.",
+ "tags": [
+  "Glitch",
+  "Compression",
+  "Blocks"
+ ],
+ "added": "2026-12-03T16:41:36Z",
+ "file": "effects/recompression-glitch/recompression-glitch.json",
+ "bytes": 10727,
+ "sha256": "ee965f16d20a45724aa950e3037418d66173ba4501eb238000573eecff398ee0",
+ "contents": [
+  {
+   "id": "kallovayamassa.jlitch-error-glitch",
+   "name": "Recompression Glitch",
+   "version": 1,
+   "thumbnail": "effects/recompression-glitch/thumbs/jlitch-error-glitch.webp",
+   "hero": "effects/recompression-glitch/thumbs/jlitch-error-glitch.hero.webp"
+  }
+ ]
+}
