@@ -27,7 +27,7 @@ EFFECT_HERO_LIMIT = 150 * 1024
 EFFECT_THUMB_FRAMES = 90
 EFFECT_THUMB_MS = 3000
 EFFECT_CATEGORIES = frozenset({"color", "drawing", "blur", "distort", "procedural", "3d", "move", "repeat", "key", "opacity", "text", "other"})
-EFFECT_PARAM_TYPES = frozenset({"float", "angle", "point", "color", "switch", "choice", "text"})
+EFFECT_PARAM_TYPES = frozenset({"float", "angle", "point", "wheel", "color", "switch", "choice", "text"})
 MANIFEST_LIMIT = 1 * 1024 * 1024
 THUMB_LIMIT = 4 * 1024 * 1024
 ENTRY_COUNT_LIMIT = 2000
@@ -1297,6 +1297,8 @@ def selftest():
         assert check_repo(root) == []
 
         assert effect_contents([{"id": "later", "name": "Later", "version": 2, "minVersion": 63}], "Someone", "effects/x/")[0]["minVersion"] == 63
+        assert check_effect("wheel.json", {"id": "wheel", "name": "Wheel", "category": "color", "minVersion": 67, "sksl": "uniform float3 tone; half4 main(float2 p) { return half4(1); }",
+                                           "params": [{"id": "tone", "label": "Tone", "type": "wheel", "default": [120, 0.5, 0]}]})["params"][0]["type"] == "wheel"
         expect_rejected(lambda: check_effect("later.json", {"id": "later", "name": "Later", "category": "color", "params": [], "sksl": "half4 main(float2 p) { return half4(1); }", "minVersion": 0}),
                         "minVersion must be a positive integer")
         effect = {"id": "simple-duotone", "name": "Simple Duotone", "category": "color", "author": "Someone", "description": "Two colors", "version": 1,

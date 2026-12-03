@@ -3,7 +3,7 @@
  "name": "toji-motion",
  "title": "Toji Motion",
  "creator": "Toji Motion",
- "description": "272 effects by the modders Toji Motion and Tanryu: glows, glitches, 3D looks, particles, distortions, colour looks and more.",
+ "description": "286 effects by the modders Toji Motion and Tanryu: glows, glitches, 3D looks, particles, distortions, colour looks and more.",
  "tags": [
   "Glow",
   "Glitch",
@@ -14,8 +14,8 @@
  ],
  "added": "2026-11-28T12:22:06Z",
  "file": "effects/toji-motion/toji-motion.abmfx",
- "bytes": 570078,
- "sha256": "09a86d3b729d2367e7d0cc986eb69932d4f6a4e6a5b9b7e483634bc5548e1dec",
+ "bytes": 3036294,
+ "sha256": "d246bd345f5f23c227d2f67b9d08285225e3085a6f79c1c14e7b01cb64ee1507",
  "credit": "Effects by Toji Motion and Tanryu, collected by anxyis (anxy-patches), GPL-3.0",
  "contents": [
   {
@@ -278,6 +278,22 @@
    "version": 2,
    "thumbnail": "effects/toji-motion/thumbs/audio-visualisation.webp",
    "hero": "effects/toji-motion/thumbs/audio-visualisation.hero.webp"
+  },
+  {
+   "id": "toji-motion.aurora",
+   "name": "Aurora",
+   "version": 1,
+   "minVersion": 63,
+   "thumbnail": "effects/toji-motion/thumbs/aurora.webp",
+   "hero": "effects/toji-motion/thumbs/aurora.hero.webp"
+  },
+  {
+   "id": "toji-motion.bad-signal",
+   "name": "Bad Signal",
+   "version": 1,
+   "minVersion": 63,
+   "thumbnail": "effects/toji-motion/thumbs/bad-signal.webp",
+   "hero": "effects/toji-motion/thumbs/bad-signal.hero.webp"
   },
   {
    "id": "toji-motion.barrel",
@@ -554,6 +570,14 @@
    "hero": "effects/toji-motion/thumbs/diamond.hero.webp"
   },
   {
+   "id": "toji-motion.dithering",
+   "name": "Dithering",
+   "version": 1,
+   "minVersion": 63,
+   "thumbnail": "effects/toji-motion/thumbs/dithering.webp",
+   "hero": "effects/toji-motion/thumbs/dithering.hero.webp"
+  },
+  {
    "id": "toji-motion.dna",
    "name": "DNA",
    "version": 2,
@@ -590,6 +614,14 @@
    "version": 1,
    "thumbnail": "effects/toji-motion/thumbs/dreamy-glow.webp",
    "hero": "effects/toji-motion/thumbs/dreamy-glow.hero.webp"
+  },
+  {
+   "id": "toji-motion.drowned",
+   "name": "Drowned",
+   "version": 1,
+   "minVersion": 63,
+   "thumbnail": "effects/toji-motion/thumbs/drowned.webp",
+   "hero": "effects/toji-motion/thumbs/drowned.hero.webp"
   },
   {
    "id": "toji-motion.dumbbell",
@@ -637,6 +669,14 @@
    "hero": "effects/toji-motion/thumbs/egg.hero.webp"
   },
   {
+   "id": "toji-motion.electric-rough",
+   "name": "Electric Rough",
+   "version": 1,
+   "minVersion": 63,
+   "thumbnail": "effects/toji-motion/thumbs/electric-rough.webp",
+   "hero": "effects/toji-motion/thumbs/electric-rough.hero.webp"
+  },
+  {
    "id": "toji-motion.emboss",
    "name": "Emboss",
    "version": 1,
@@ -673,6 +713,14 @@
    "minVersion": 63,
    "thumbnail": "effects/toji-motion/thumbs/feather-falls.webp",
    "hero": "effects/toji-motion/thumbs/feather-falls.hero.webp"
+  },
+  {
+   "id": "toji-motion.fencing-wire",
+   "name": "Fencing Wire+",
+   "version": 1,
+   "minVersion": 63,
+   "thumbnail": "effects/toji-motion/thumbs/fencing-wire.webp",
+   "hero": "effects/toji-motion/thumbs/fencing-wire.hero.webp"
   },
   {
    "id": "toji-motion.film-grain",
@@ -755,6 +803,14 @@
    "minVersion": 63,
    "thumbnail": "effects/toji-motion/thumbs/frustum.webp",
    "hero": "effects/toji-motion/thumbs/frustum.hero.webp"
+  },
+  {
+   "id": "toji-motion.galaxy",
+   "name": "Galaxy",
+   "version": 1,
+   "minVersion": 63,
+   "thumbnail": "effects/toji-motion/thumbs/galaxy.webp",
+   "hero": "effects/toji-motion/thumbs/galaxy.hero.webp"
   },
   {
    "id": "toji-motion.gaussian-blur",
@@ -1094,11 +1150,35 @@
    "hero": "effects/toji-motion/thumbs/luma-stamper.hero.webp"
   },
   {
+   "id": "toji-motion.lut-stealer",
+   "name": "LUT Stealer",
+   "version": 1,
+   "minVersion": 63,
+   "thumbnail": "effects/toji-motion/thumbs/lut-stealer.webp",
+   "hero": "effects/toji-motion/thumbs/lut-stealer.hero.webp"
+  },
+  {
    "id": "toji-motion.magic-colortint",
    "name": "Magic Colortint",
    "version": 2,
    "thumbnail": "effects/toji-motion/thumbs/magic-colortint.webp",
    "hero": "effects/toji-motion/thumbs/magic-colortint.hero.webp"
+  },
+  {
+   "id": "toji-motion.matrix-code",
+   "name": "Matrix Code",
+   "version": 1,
+   "minVersion": 63,
+   "thumbnail": "effects/toji-motion/thumbs/matrix-code.webp",
+   "hero": "effects/toji-motion/thumbs/matrix-code.hero.webp"
+  },
+  {
+   "id": "toji-motion.metal-texture",
+   "name": "Metal Texture+",
+   "version": 1,
+   "minVersion": 63,
+   "thumbnail": "effects/toji-motion/thumbs/metal-texture.webp",
+   "hero": "effects/toji-motion/thumbs/metal-texture.hero.webp"
   },
   {
    "id": "toji-motion.meteor",
@@ -1425,6 +1505,14 @@
    "hero": "effects/toji-motion/thumbs/rainy-dew.hero.webp"
   },
   {
+   "id": "toji-motion.rainy-screen",
+   "name": "Rainy Screen",
+   "version": 1,
+   "minVersion": 63,
+   "thumbnail": "effects/toji-motion/thumbs/rainy-screen.webp",
+   "hero": "effects/toji-motion/thumbs/rainy-screen.hero.webp"
+  },
+  {
    "id": "toji-motion.random-lightsaber",
    "name": "Random LightSaber",
    "version": 2,
@@ -1477,6 +1565,14 @@
    "version": 1,
    "thumbnail": "effects/toji-motion/thumbs/ripple-water.webp",
    "hero": "effects/toji-motion/thumbs/ripple-water.hero.webp"
+  },
+  {
+   "id": "toji-motion.rocks-terrain",
+   "name": "Rocks Terrain",
+   "version": 1,
+   "minVersion": 63,
+   "thumbnail": "effects/toji-motion/thumbs/rocks-terrain.webp",
+   "hero": "effects/toji-motion/thumbs/rocks-terrain.hero.webp"
   },
   {
    "id": "toji-motion.round-cross",
@@ -1792,6 +1888,14 @@
    "hero": "effects/toji-motion/thumbs/starglint-v2.hero.webp"
   },
   {
+   "id": "toji-motion.starglow-particle-v2",
+   "name": "StarGlow Particle V2",
+   "version": 1,
+   "minVersion": 63,
+   "thumbnail": "effects/toji-motion/thumbs/starglow-particle-v2.webp",
+   "hero": "effects/toji-motion/thumbs/starglow-particle-v2.hero.webp"
+  },
+  {
    "id": "toji-motion.starglow-particles",
    "name": "StarGlow Particles",
    "version": 2,
@@ -2006,6 +2110,14 @@
    "version": 2,
    "thumbnail": "effects/toji-motion/thumbs/vr-combined.webp",
    "hero": "effects/toji-motion/thumbs/vr-combined.hero.webp"
+  },
+  {
+   "id": "toji-motion.warp-distortion",
+   "name": "Warp Distortion",
+   "version": 1,
+   "minVersion": 63,
+   "thumbnail": "effects/toji-motion/thumbs/warp-distortion.webp",
+   "hero": "effects/toji-motion/thumbs/warp-distortion.hero.webp"
   },
   {
    "id": "toji-motion.warp-texture",

@@ -71,6 +71,7 @@ Each setting has an `id` (also the name of its shader variable), a `label` shown
 | `float` | slider | `min`, `max`, `step`, `percent` (show as %), `unit` | number | `uniform float id;` |
 | `angle` | angle dial, in degrees | `min`, `max`, `step` | number | `uniform float id;` |
 | `point` | two numbers (X and Y) | `min`, `max`, `step` | `[x, y]` | `uniform float2 id;` |
+| `wheel` | colour wheel with a dot and a brightness slider (versionCode 67 and later, so give the effect `"minVersion": 67`) | | `[hue, amount, brightness]`: hue 0 to 360, amount 0 to 1, brightness -1 to 1 | `uniform float3 id;` |
 | `color` | color picker | | `"#rrggbb"` or `"#aarrggbb"` | `layout(color) uniform half4 id;` |
 | `switch` | on or off | | `true` or `false` | `uniform float id;` (1 or 0) |
 | `choice` | list | `options`: list of names | index of the first chosen option | `uniform float id;` (0, 1, 2 ...) |
