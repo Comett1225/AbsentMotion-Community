@@ -3,7 +3,7 @@
  "name": "ultra-motion",
  "title": "Ultra Motion",
  "creator": "Ultra Motion",
- "description": "207 effects collected by Ultra Motion from Alight Motion modders: colour grading, glows and flares, blurs and sharpening, glitches and VHS looks, warps and water, wipes and keys, shakes, tunnels, space scenes and 3D rooms. Effects that reuse shader code name its authors in their description (Inigo Quilez, David Hoskins, Nikita Miropolskiy, Pascal Gilcher, Mårten Rånge, mercury, P_Malin, Ruofei Du).",
+ "description": "209 effects collected by Ultra Motion from Alight Motion modders: colour grading, glows and flares, blurs and sharpening, glitches and VHS looks, warps and water, wipes and keys, shakes, tunnels, space scenes and 3D rooms. Effects that reuse shader code name its authors in their description (Inigo Quilez, David Hoskins, Nikita Miropolskiy, Pascal Gilcher, Mårten Rånge, mercury, P_Malin, Ruofei Du).",
  "tags": [
   "Color",
   "Glow",
@@ -16,8 +16,8 @@
  ],
  "added": "2026-12-03T14:18:16Z",
  "file": "effects/ultra-motion/ultra-motion.abmfx",
- "bytes": 1040401,
- "sha256": "340cddf91f2bfbba5a41c9af83f2bc97309b4875ca206b872b3e9a45c857b6a7",
+ "bytes": 1046121,
+ "sha256": "50c0d93a779ffff8b956919020c1c11563a1ed5ed41f321e31c6ca7cf714b631",
  "credit": "Collected by Ultra Motion from many modders (github.com/Hibandd122/AlightMotionUltra); no licence given",
  "contents": [
   {
@@ -1573,6 +1573,22 @@
    "minVersion": 63,
    "thumbnail": "effects/ultra-motion/thumbs/zoom-blur-trails.webp",
    "hero": "effects/ultra-motion/thumbs/zoom-blur-trails.hero.webp"
+  },
+  {
+   "id": "ultra-motion.colorista",
+   "name": "Three-Way Color Wheels",
+   "version": 1,
+   "minVersion": 67,
+   "thumbnail": "effects/ultra-motion/thumbs/colorista.webp",
+   "hero": "effects/ultra-motion/thumbs/colorista.hero.webp"
+  },
+  {
+   "id": "ultra-motion.advanced-color-grading-2",
+   "name": "Advanced Color Grading 2",
+   "version": 1,
+   "minVersion": 67,
+   "thumbnail": "effects/ultra-motion/thumbs/advanced-color-grading-2.webp",
+   "hero": "effects/ultra-motion/thumbs/advanced-color-grading-2.hero.webp"
   }
  ],
  "official": true,
