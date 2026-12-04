@@ -1,8 +1,10 @@
 import argparse
+import functools
 import hashlib
 import json
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import xml.etree.ElementTree as ET
@@ -11,7 +13,8 @@ import zlib
 from datetime import datetime, timezone
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+SCRIPTS = Path(__file__).resolve().parent
+ROOT = SCRIPTS.parent
 BUNDLE_LIMIT = 20 * 1024 * 1024
 PRESET_LIMIT = 1 * 1024 * 1024
 EFFECT_LIMIT = 512 * 1024
@@ -52,6 +55,16 @@ DESCRIPTION_LIMIT = 500
 MAX_TAGS = 8
 TAG_LIMIT = 30
 SLUG_LIMIT = 48
+TOOL_LIMIT = 2 * 1024 * 1024
+TOOL_UNPACKED_LIMIT = 4 * 1024 * 1024
+TOOL_SOURCE_LIMIT = 256 * 1024
+TOOL_LOGO_LIMIT = 16 * 1024
+TOOL_WASM_LIMIT = 1024 * 1024
+TOOL_WASM_FILES = 4
+TOOL_ENTRY_LIMIT = 16
+TOOL_KEY = "tools-2026-12"
+TOOL_FILES = frozenset({"tool.json", "main.js", "logo.svg", "README.md", "LICENSE", "LICENSE.txt", "signature.json"})
+TOOL_SOURCE_FOLDERS = ("src", "wasm")
 
 INDEX_FORMAT = "absentmotion-community"
 INDEX_VERSION = 2
@@ -61,6 +74,7 @@ KIND_FOLDERS = {
     "presets": "preset",
     "effects": "effect",
     "brushes": "brush",
+    "tools": "tool",
 }
 REQUIRED_READMES = (
     "README.md",
@@ -68,6 +82,7 @@ REQUIRED_READMES = (
     "presets/README.md",
     "effects/README.md",
     "brushes/README.md",
+    "tools/README.md",
 )
 LAYER_TAGS = frozenset({
     "shape",
@@ -120,12 +135,15 @@ INDEX_FIELDS = (
     "contents",
     "cover",
     "official",
+    "logo",
 )
 
 REPO_PATH_PATTERN = re.compile(r"^[A-Za-z0-9._/-]+$")
 SLUG_PATTERN = re.compile(r"^[a-z0-9-]{1,48}$")
 EFFECT_ID_PATTERN = re.compile(r"^[a-z0-9-]{1,40}$")
 SHA256_PATTERN = re.compile(r"^[0-9a-f]{64}$")
+TOOL_ID_PATTERN = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
+TOOL_WASM_PATTERN = re.compile(r"^[A-Za-z0-9_-][A-Za-z0-9._-]{0,58}\.wasm$")
 DATE_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}Z)?$")
 
 
@@ -482,6 +500,154 @@ def add_brush(path, root=ROOT, creator=None, description=None, tags=None, title=
     return f"brushes/{name}"
 
 
+@functools.lru_cache(maxsize=None)
+def java_path():
+    found = shutil.which("java")
+    if found is None:
+        print("warning: java is not on PATH, so tool signatures are not checked", file=sys.stderr)
+    return found
+
+
+@functools.lru_cache(maxsize=None)
+def signature_problem(path, sha256):
+    if java_path() is None:
+        return None
+    result = subprocess.run([java_path(), str(SCRIPTS / "ToolVerify.java"), "verify", path], capture_output=True, text=True)
+    return None if result.returncode == 0 else (result.stdout + result.stderr).strip() or "not signed"
+
+
+def read_tool_files(path):
+    if not path.is_file():
+        raise Rejected(f"{path} is not a file")
+    size = path.stat().st_size
+    if size > TOOL_LIMIT:
+        raise Rejected(f"{path.name} is {size / 1048576:.1f} MB; the limit is 2 MB")
+    raw_bytes = path.read_bytes()
+    try:
+        with zipfile.ZipFile(path) as archive:
+            entries = archive.infolist()
+            names = [entry.filename for entry in entries]
+            if len(entries) > TOOL_ENTRY_LIMIT or len({name.lower() for name in names}) != len(names):
+                raise Rejected(f"{path.name} has more than {TOOL_ENTRY_LIMIT} files or the same name twice")
+            for entry in entries:
+                if ".." in entry.filename or not (entry.filename in TOOL_FILES or TOOL_WASM_PATTERN.fullmatch(entry.filename)):
+                    raise Rejected(f"{path.name} may only hold tool.json, main.js, logo.svg, README.md, LICENSE, LICENSE.txt, .wasm files and signature.json, side by side: {entry.filename!r}")
+                if entry.flag_bits & 1 or entry.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED) or (entry.external_attr >> 16) & 0xF000 not in (0, 0x8000):
+                    raise Rejected(f"{path.name}: {entry.filename} is not a plain stored or deflated file")
+            if sum(entry.file_size for entry in entries) > TOOL_UNPACKED_LIMIT:
+                raise Rejected(f"{path.name} unpacks to more than 4 MB")
+            if archive.testzip() is not None:
+                raise Rejected(f"{path.name} is damaged")
+            files = {name: archive.read(name) for name in names}
+    except ZIP_ERRORS as error:
+        raise Rejected(f"{path.name} is not a tool package ({error})")
+    for need in ("tool.json", "main.js", "logo.svg"):
+        if need not in files:
+            raise Rejected(f"{path.name} has no {need}")
+    wasm = [data for name, data in files.items() if name.endswith(".wasm")]
+    if len(wasm) > TOOL_WASM_FILES or any(len(data) > TOOL_WASM_LIMIT for data in wasm):
+        raise Rejected(f"{path.name} may hold at most {TOOL_WASM_FILES} .wasm files of at most 1 MB each")
+    if len(files["main.js"]) > TOOL_SOURCE_LIMIT or len(files["logo.svg"]) > TOOL_LOGO_LIMIT:
+        raise Rejected(f"{path.name}: main.js must be at most 256 KB and logo.svg at most 16 KB")
+    return files, raw_bytes, size
+
+
+def package_hash(files):
+    listing = "AbsentMotion tool v2\n" + "".join(f"{name}\t{len(data)}\t{hashlib.sha256(data).hexdigest()}\n" for name, data in sorted(files.items()) if name != "signature.json")
+    return hashlib.sha256(listing.encode("utf-8")).hexdigest()
+
+
+def read_tool(path):
+    files, raw_bytes, size = read_tool_files(path)
+    try:
+        manifest = json.loads(files["tool.json"])
+        signature = json.loads(files["signature.json"]) if "signature.json" in files else None
+    except (ValueError, UnicodeDecodeError) as error:
+        raise Rejected(f"{path.name}: tool.json or signature.json is not valid JSON ({error})")
+    if not isinstance(manifest, dict) or manifest.get("api") != 2:
+        raise Rejected(f"{path.name}: tool.json must be an object with api 2")
+    if not isinstance(manifest.get("id"), str) or not TOOL_ID_PATTERN.fullmatch(manifest["id"]):
+        raise Rejected(f"{path.name}: id in tool.json must be 1 to 64 lowercase letters, digits, dots, dashes or underscores")
+    for key, limit in (("name", 40), ("creator", 40), ("description", 300)):
+        value = manifest.get(key)
+        if not isinstance(value, str) or not value.strip() or len(value.strip()) > limit:
+            raise Rejected(f"{path.name}: {key} in tool.json must be 1 to {limit} characters")
+    if not is_non_bool_int(manifest.get("version")) or not 1 <= manifest["version"] <= 999_999_999:
+        raise Rejected(f"{path.name}: version in tool.json must be a whole number from 1 to 999999999")
+    if not is_non_bool_int(manifest.get("minVersion")) or manifest["minVersion"] < 1:
+        raise Rejected(f"{path.name}: minVersion in tool.json must be a positive integer (the AbsentMotion versionCode the tool needs)")
+    if manifest.get("logo") != "logo.svg":
+        raise Rejected(f"{path.name}: logo in tool.json must be logo.svg")
+    if not isinstance(signature, dict) or signature.get("key") != TOOL_KEY or not isinstance(signature.get("signature"), str):
+        raise Rejected(f"{path.name} is not signed by AbsentMotion: it needs a signature.json with key {TOOL_KEY}")
+    sha256 = hashlib.sha256(raw_bytes).hexdigest()
+    problem = signature_problem(str(path.resolve()), sha256)
+    if problem:
+        raise Rejected(f"{path.name} is not signed by AbsentMotion ({problem})")
+    return manifest, files, raw_bytes, size, sha256
+
+
+def add_tool(path, root=ROOT, creator=None, description=None, tags=None, title=None):
+    manifest, files, raw_bytes, size, sha256 = read_tool(path)
+    clean_title = (title or manifest["name"]).strip()
+    if not clean_title or len(clean_title) > TITLE_LIMIT:
+        raise Rejected(f"title must be 1 to {TITLE_LIMIT} characters")
+    clean_creator = (creator if creator is not None else manifest["creator"]).strip()
+    if len(clean_creator) > CREATOR_LIMIT:
+        raise Rejected(f"creator is longer than {CREATOR_LIMIT} characters")
+    clean_description = (description if description is not None else manifest["description"]).strip()
+    if len(clean_description) > DESCRIPTION_LIMIT:
+        raise Rejected(f"description is longer than {DESCRIPTION_LIMIT} characters")
+    clean_tags = parse_tags_argument(tags)
+    name = slugify(manifest["id"])
+    folder = root / "tools" / name
+    if (folder / "item.json").exists():
+        raise Rejected(f"{path.name}: tools/{name} already has a tool; to update it, delete tools/{name}/item.json and add the new package")
+    folder.mkdir(parents=True, exist_ok=True)
+    item_rel = f"tools/{name}/{name}.amtool"
+    (root / item_rel).write_bytes(raw_bytes)
+    (folder / "logo.svg").write_bytes(files["logo.svg"])
+    info = {"kind": "tool", "name": name, "title": clean_title}
+    if clean_creator:
+        info["creator"] = clean_creator
+    if clean_description:
+        info["description"] = clean_description
+    if clean_tags:
+        info["tags"] = clean_tags
+    info["added"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    info["file"] = item_rel
+    info["bytes"] = size
+    info["sha256"] = sha256
+    info["minVersion"] = manifest["minVersion"]
+    info["logo"] = f"tools/{name}/logo.svg"
+    (folder / "item.json").write_text(json.dumps(info, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    rebuild_index(root)
+    return f"tools/{name}"
+
+
+def load_revoked(root=ROOT):
+    path = root / "revoked-tools.json"
+    if not path.is_file():
+        return None
+    revoked = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(revoked, list) or not all(isinstance(value, str) and SHA256_PATTERN.fullmatch(value) for value in revoked) or len(set(revoked)) != len(revoked):
+        raise ValueError("revoked-tools.json must be a list of different package hashes, 64 lowercase hex characters each")
+    return revoked
+
+
+def revoke_tool(target, root=ROOT):
+    path = Path(target)
+    value = package_hash(read_tool_files(path)[0]) if path.is_file() else target.strip().lower()
+    if not SHA256_PATTERN.fullmatch(value):
+        raise Rejected(f"{target}: expected a .amtool package or its package hash (64 hex characters)")
+    revoked = load_revoked(root) or []
+    if value not in revoked:
+        revoked.append(value)
+        (root / "revoked-tools.json").write_text(json.dumps(revoked, indent=1) + "\n", encoding="utf-8")
+    rebuild_index(root)
+    return value
+
+
 CREDIT_LIMIT = 120
 
 
@@ -768,7 +934,11 @@ def add_item(path, root=ROOT, creator=None, description=None, tags=None, title=N
         if credit is not None or thumbs is not None or official or cover is not None or thumbnail is not None:
             raise Rejected(f"{path.name}: --credit, --thumbs, --official, --cover and --thumbnail do not apply to brushes")
         return add_brush(path, root, creator=creator, description=description, tags=tags, title=title)
-    raise Rejected(f"{path.name}: expected a .absproj bundle, an .xml preset, an .abmfx or .json effect, or an .ambrush brush")
+    if suffix == ".amtool":
+        if credit is not None or thumbs is not None or official or cover is not None or thumbnail is not None:
+            raise Rejected(f"{path.name}: --credit, --thumbs, --official, --cover and --thumbnail do not apply to tools")
+        return add_tool(path, root, creator=creator, description=description, tags=tags, title=title)
+    raise Rejected(f"{path.name}: expected a .absproj bundle, an .xml preset, an .abmfx or .json effect, an .ambrush brush, or an .amtool tool")
 
 
 def build_index_data(root=ROOT):
@@ -793,11 +963,15 @@ def build_index_data(root=ROOT):
                 entry["name"] = item_dir.name
             entries.append(entry)
     entries.sort(key=lambda entry: (entry.get("added", ""), entry.get("name", ""), entry.get("kind", "")), reverse=True)
-    return {
+    data = {
         "format": INDEX_FORMAT,
         "version": INDEX_VERSION,
         "items": entries,
     }
+    revoked = load_revoked(root)
+    if revoked is not None:
+        data["revokedTools"] = revoked
+    return data
 
 
 def render_index(root=ROOT):
@@ -872,7 +1046,10 @@ def check_item_metadata(info, expected_kind, folder_prefix, problems):
     if "cover" in info and (expected_kind != "effect" or info["cover"] not in {entry.get("id") for entry in info.get("contents") or [] if isinstance(entry, dict)}):
         problems.append(f"{folder_prefix}item.json: cover must be the id of one of the pack's effects")
 
-    if expected_kind in ("preset", "effect", "brush"):
+    if "logo" in info and expected_kind != "tool":
+        problems.append(f"{folder_prefix}item.json: logo is only allowed for tools")
+
+    if expected_kind in ("preset", "effect", "brush", "tool"):
         for key in ("width", "height", "lengthMs"):
             if key in info:
                 problems.append(f"{folder_prefix}item.json: {key} is only allowed for bundles")
@@ -906,7 +1083,7 @@ def check_item_folder(root, kind_dir_name, expected_kind, folder, problems):
 
     file_rel = info.get("file")
     preset_bundle = expected_kind == "preset" and isinstance(file_rel, str) and file_rel.endswith(".absproj")
-    limit = (OFFICIAL_EFFECT_LIMIT if info.get("official") is True else EFFECT_LIMIT) if expected_kind == "effect" else PRESET_LIMIT if expected_kind == "preset" and not preset_bundle else BRUSH_LIMIT if expected_kind == "brush" else BUNDLE_LIMIT
+    limit = (OFFICIAL_EFFECT_LIMIT if info.get("official") is True else EFFECT_LIMIT) if expected_kind == "effect" else PRESET_LIMIT if expected_kind == "preset" and not preset_bundle else BRUSH_LIMIT if expected_kind == "brush" else TOOL_LIMIT if expected_kind == "tool" else BUNDLE_LIMIT
 
     recorded_bytes = info.get("bytes")
     if not is_non_bool_int(recorded_bytes) or recorded_bytes < 0:
@@ -936,6 +1113,8 @@ def check_item_folder(root, kind_dir_name, expected_kind, folder, problems):
             problems.append(f"{folder_prefix}item.json: effect file must be {folder_prefix}{name}.abmfx or {folder_prefix}{name}.json")
         elif expected_kind == "brush" and file_rel != f"{folder_prefix}{name}.ambrush":
             problems.append(f"{folder_prefix}item.json: brush file must be {folder_prefix}{name}.ambrush")
+        elif expected_kind == "tool" and file_rel != f"{folder_prefix}{name}.amtool":
+            problems.append(f"{folder_prefix}item.json: tool file must be {folder_prefix}{name}.amtool")
 
         target_file = root / file_rel
         if target_file.parent == folder:
@@ -969,6 +1148,22 @@ def check_item_folder(root, kind_dir_name, expected_kind, folder, problems):
                     read_brush(target_file)
                 except Rejected as rejected:
                     problems.append(f"{folder_prefix}: {rejected}")
+            if expected_kind == "tool":
+                try:
+                    manifest, files = read_tool(target_file)[:2]
+                    if info.get("minVersion") != manifest["minVersion"]:
+                        problems.append(f"{folder_prefix}item.json: minVersion must be {manifest['minVersion']}, the minVersion in the tool's tool.json")
+                    logo_file = folder / "logo.svg"
+                    if info.get("logo") != f"{folder_prefix}logo.svg" or not logo_file.is_file() or logo_file.read_bytes() != files["logo.svg"]:
+                        problems.append(f"{folder_prefix}: logo must be {folder_prefix}logo.svg, the same file as logo.svg in the package")
+                    try:
+                        revoked = load_revoked(root) or []
+                    except (OSError, ValueError):
+                        revoked = []
+                    if package_hash(files) in revoked:
+                        problems.append(f"{folder_prefix}: this package is revoked in revoked-tools.json; remove the folder")
+                except Rejected as rejected:
+                    problems.append(f"{folder_prefix}: {rejected}")
             if expected_kind == "effect":
                 try:
                     effects = read_effects(target_file, info.get("official") is True)[0]
@@ -988,11 +1183,12 @@ def check_item_folder(root, kind_dir_name, expected_kind, folder, problems):
     has_valid_thumb = False
     if expected_kind == "bundle" and thumb_rel is None:
         problems.append(f"{folder_prefix}item.json: bundles must have a thumbnail")
-    if expected_kind in ("preset", "brush"):
+    if expected_kind in ("preset", "brush", "tool"):
+        picture = "shows the logo" if expected_kind == "tool" else "draws the picture itself"
         if thumb_rel is not None:
-            problems.append(f"{folder_prefix}item.json: {kind_dir_name} have no thumbnail; the app draws the picture itself")
+            problems.append(f"{folder_prefix}item.json: {kind_dir_name} have no thumbnail; the app {picture}")
         if (folder / "thumb.webp").exists():
-            problems.append(f"{folder_prefix}: {kind_dir_name} have no thumb.webp; the app draws the picture itself")
+            problems.append(f"{folder_prefix}: {kind_dir_name} have no thumb.webp; the app {picture}")
     elif expected_kind == "effect" and thumb_rel is None and (folder / "thumb.webp").exists():
         problems.append(f"{folder_prefix}: thumb.webp is only allowed with a thumbnail field in item.json")
     elif thumb_rel is not None:
@@ -1018,11 +1214,15 @@ def check_item_folder(root, kind_dir_name, expected_kind, folder, problems):
         allowed_names.add(item_file_name)
     if has_valid_thumb:
         allowed_names.add("thumb.webp")
+    if expected_kind == "tool":
+        allowed_names.add("logo.svg")
     for child in sorted(folder.iterdir()):
         if expected_kind == "effect" and child.name == "thumbs" and child.is_dir():
             for picture in sorted(child.iterdir()):
                 if picture.is_dir() or picture.name not in effect_pictures:
                     problems.append(f"{folder_prefix}: stray entry thumbs/{picture.name}")
+        elif expected_kind == "tool" and child.name in TOOL_SOURCE_FOLDERS and child.is_dir():
+            continue
         elif child.is_dir() or child.name not in allowed_names:
             problems.append(f"{folder_prefix}: stray entry {child.name}")
 
@@ -1547,28 +1747,128 @@ def selftest():
         (root / "brushes/dry-ink/thumb.webp").unlink()
         assert check_repo(root) == []
 
+        signed = ROOT / "tools/text-physics/text-physics.amtool"
+        with zipfile.ZipFile(signed) as archive:
+            parts = {name: archive.read(name) for name in archive.namelist()}
+        manifest = json.loads(parts["tool.json"])
+        package = root / "incoming.amtool"
+        shutil.copyfile(signed, package)
+        (root / "tools/text-physics/src").mkdir(parents=True)
+        (root / "tools/text-physics/src/main.js").write_bytes(parts["main.js"])
+        (root / "tools/text-physics/wasm").mkdir()
+        (root / "tools/text-physics/wasm/physics.c").write_text("int x;\n", encoding="utf-8")
+        assert add_item(package, root, tags="Text, Physics") == "tools/text-physics"
+        tool_info = json.loads((root / "tools/text-physics/item.json").read_text(encoding="utf-8"))
+        assert tool_info == {"kind": "tool", "name": "text-physics", "title": manifest["name"], "creator": manifest["creator"], "description": manifest["description"],
+                             "tags": ["Text", "Physics"], "added": tool_info["added"], "file": "tools/text-physics/text-physics.amtool", "bytes": signed.stat().st_size,
+                             "sha256": hashlib.sha256(signed.read_bytes()).hexdigest(), "minVersion": manifest["minVersion"], "logo": "tools/text-physics/logo.svg"}, tool_info
+        assert (root / "tools/text-physics/logo.svg").read_bytes() == parts["logo.svg"]
+        assert (root / "tools/text-physics/text-physics.amtool").read_bytes() == signed.read_bytes()
+        index = json.loads((root / "index.json").read_text(encoding="utf-8"))
+        assert next(entry for entry in index["items"] if entry["kind"] == "tool") == tool_info and "revokedTools" not in index
+        assert check_repo(root) == []
+        expect_rejected(lambda: add_item(package, root), "already has a tool")
+        expect_rejected(lambda: add_item(package, root, thumbs=root), "do not apply to tools")
+
+        def fake_tool(name, changes):
+            path = root / name
+            with zipfile.ZipFile(path, "w") as archive:
+                for entry, data in {**parts, **changes}.items():
+                    if data is not None:
+                        archive.writestr(entry, data)
+            return path
+
+        for name, changes, reason in (
+            ("unsigned.amtool", {"signature.json": None}, "is not signed by AbsentMotion"),
+            ("other-key.amtool", {"signature.json": json.dumps({"key": "other", "signature": "AAAA"})}, f"signature.json with key {TOOL_KEY}"),
+            ("extra.amtool", {"run.sh": "echo"}, "may only hold"),
+            ("nested.amtool", {"lib/util.js": "x"}, "may only hold"),
+            ("no-main.amtool", {"main.js": None}, "has no main.js"),
+            ("api-1.amtool", {"tool.json": json.dumps(dict(manifest, api=1))}, "with api 2"),
+            ("no-description.amtool", {"tool.json": json.dumps({key: value for key, value in manifest.items() if key != "description"})}, "description in tool.json"),
+            ("no-min.amtool", {"tool.json": json.dumps(dict(manifest, minVersion="68"))}, "minVersion in tool.json"),
+            ("bad-id.amtool", {"tool.json": json.dumps(dict(manifest, id="Text Physics"))}, "id in tool.json"),
+            ("many-wasm.amtool", {f"m{number}.wasm": b"\0asm" for number in range(5)}, "at most 4 .wasm files"),
+            ("big-wasm.amtool", {"physics.wasm": bytes(TOOL_WASM_LIMIT + 1)}, "at most 4 .wasm files of at most 1 MB"),
+            ("twice.amtool", {"readme.md": "x"}, "the same name twice"),
+        ):
+            expect_rejected(lambda: add_item(fake_tool(name, changes), root, tags="Text"), reason)
+        tampered = fake_tool("tampered.amtool", {"main.js": parts["main.js"] + b"\n"})
+        if java_path():
+            expect_rejected(lambda: add_item(tampered, root), "is not signed by AbsentMotion")
+        assert sorted(child.name for child in (root / "tools").iterdir()) == ["README.md", "text-physics"]
+
+        tool_folder = root / "tools/text-physics"
+        (tool_folder / "logo.svg").write_text("<svg/>", encoding="utf-8")
+        assert any("logo must be tools/text-physics/logo.svg" in problem for problem in check_repo(root))
+        (tool_folder / "logo.svg").write_bytes(parts["logo.svg"])
+        (tool_folder / "notes.txt").write_text("x", encoding="utf-8")
+        assert any("stray entry notes.txt" in problem for problem in check_repo(root))
+        (tool_folder / "notes.txt").unlink()
+        tool_json = tool_folder / "item.json"
+        saved_tool_json = tool_json.read_text(encoding="utf-8")
+        for changed, reason in ((dict(tool_info, minVersion=1), f"minVersion must be {manifest['minVersion']}"), (dict(tool_info, logo=None), "logo must be"),
+                                (dict(tool_info, thumbnail="tools/text-physics/thumb.webp"), "tools have no thumbnail; the app shows the logo"),
+                                (dict(tool_info, file="tools/text-physics/other.amtool"), "tool file must be tools/text-physics/text-physics.amtool")):
+            tool_json.write_text(json.dumps({key: value for key, value in changed.items() if value is not None}, indent=1) + "\n", encoding="utf-8")
+            assert any(reason in problem for problem in check_repo(root)), (reason, check_repo(root))
+        logo_problems = []
+        check_item_metadata(dict(duotone, logo="effects/simple-duotone/logo.svg"), "effect", "effects/simple-duotone/", logo_problems)
+        assert any("logo is only allowed for tools" in problem for problem in logo_problems)
+        if java_path():
+            tool_file = tool_folder / "text-physics.amtool"
+            tool_file.write_bytes(tampered.read_bytes())
+            tool_json.write_text(json.dumps(dict(tool_info, bytes=tampered.stat().st_size, sha256=hashlib.sha256(tampered.read_bytes()).hexdigest()), indent=1) + "\n", encoding="utf-8")
+            rebuild_index(root)
+            assert any("is not signed by AbsentMotion" in problem for problem in check_repo(root))
+            tool_file.write_bytes(signed.read_bytes())
+        tool_json.write_text(saved_tool_json, encoding="utf-8")
+        rebuild_index(root)
+        assert check_repo(root) == []
+
+        assert package_hash({"main.js": b"", "signature.json": b"{}", "a.wasm": b"x"}) == "e1d02677c4ce43020c573bd9fa97e6547e0f16d08ff776a10515c6262413e287"
+        revoked_hash = revoke_tool(str(package), root)
+        assert revoked_hash == package_hash(parts) and SHA256_PATTERN.fullmatch(revoked_hash)
+        assert json.loads((root / "revoked-tools.json").read_text(encoding="utf-8")) == [revoked_hash]
+        index = json.loads((root / "index.json").read_text(encoding="utf-8"))
+        assert index["revokedTools"] == [revoked_hash] and index["format"] == INDEX_FORMAT and index["version"] == INDEX_VERSION
+        assert any("this package is revoked" in problem for problem in check_repo(root))
+        other_hash = "AB" * 32
+        assert revoke_tool(other_hash, root) == other_hash.lower()
+        assert revoke_tool(other_hash.lower(), root) == other_hash.lower()
+        assert load_revoked(root) == [revoked_hash, other_hash.lower()]
+        expect_rejected(lambda: revoke_tool("not-a-hash", root), "expected a .amtool package or its package hash")
+        (root / "revoked-tools.json").write_text(json.dumps([other_hash.lower(), "XYZ"]) + "\n", encoding="utf-8")
+        assert any("revoked-tools.json must be a list" in problem for problem in check_repo(root))
+        (root / "revoked-tools.json").write_text(json.dumps([other_hash.lower()], indent=1) + "\n", encoding="utf-8")
+        rebuild_index(root)
+        assert json.loads((root / "index.json").read_text(encoding="utf-8"))["revokedTools"] == [other_hash.lower()]
+        assert check_repo(root) == []
+
     print("selftest passed")
 
 
 def build_parser():
     parser = argparse.ArgumentParser(
         prog="community.py",
-        description="Manage AbsentMotion Community bundles, presets, and index.json.",
+        description="Manage AbsentMotion Community bundles, presets, effects, brushes, tools, and index.json.",
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
-    add_parser = subparsers.add_parser("add", help="add .absproj project or preset bundles, .xml presets, .abmfx and .json effects, or .ambrush brushes")
-    add_parser.add_argument("files", nargs="+", type=Path, metavar="FILE", help="project or preset bundle (.absproj), preset (.xml), effect (.abmfx pack or .json) or brush (.ambrush) files to add")
-    add_parser.add_argument("--creator", help="creator name for .xml presets, effects and brushes (at most 80 characters; effects and brushes default to their own)")
-    add_parser.add_argument("--description", help="description for .xml presets, effects and brushes (at most 500 characters)")
-    add_parser.add_argument("--tags", help="comma-separated tags for .xml presets, effects and brushes (up to 8 tags, 30 characters each)")
-    add_parser.add_argument("--title", help="title for an effect pack or a brush (a single effect uses its name, a brush its own name)")
+    add_parser = subparsers.add_parser("add", help="add .absproj project or preset bundles, .xml presets, .abmfx and .json effects, .ambrush brushes, or signed .amtool tools")
+    add_parser.add_argument("files", nargs="+", type=Path, metavar="FILE", help="project or preset bundle (.absproj), preset (.xml), effect (.abmfx pack or .json), brush (.ambrush) or tool (.amtool) files to add")
+    add_parser.add_argument("--creator", help="creator name for .xml presets, effects, brushes and tools (at most 80 characters; effects, brushes and tools default to their own)")
+    add_parser.add_argument("--description", help="description for .xml presets, effects, brushes and tools (at most 500 characters; tools default to their own)")
+    add_parser.add_argument("--tags", help="comma-separated tags for .xml presets, effects, brushes and tools (up to 8 tags, 30 characters each)")
+    add_parser.add_argument("--title", help="title for an effect pack, a brush or a tool (a single effect, a brush and a tool use their own name)")
     add_parser.add_argument("--credit", help="credit line for an effect pack, for example 'Inspired by After Motion Z' (at most 120 characters)")
     add_parser.add_argument("--official", action="store_true", help="an effect pack from the AbsentMotion team (up to 500 effects and 8 MB), shown at the top of More Effects in AbsentMotion 5.4 and later")
     add_parser.add_argument("--thumbs", type=Path, help="folder with every effect's thumbnails: <id>.webp (192x192) and <id>.hero.webp (720x720)")
     add_parser.add_argument("--cover", help="for a pack: the id of the effect whose thumbnail stands for the pack (default: the effect with the most detailed thumbnail)")
     add_parser.add_argument("--thumbnail", type=Path, help="for a pack: its own WebP picture (at most 4 MB), shown instead of an effect's thumbnail")
 
+    revoke_parser = subparsers.add_parser("revoke", help="turn a tool off in every app: add its package hash to revoked-tools.json")
+    revoke_parser.add_argument("target", metavar="PACKAGE_OR_HASH", help="the tool's .amtool package or its package hash")
     subparsers.add_parser("index", help="rebuild index.json from all item.json files")
     subparsers.add_parser("check", help="verify item files, metadata, paths, READMEs, and index.json")
     subparsers.add_parser("selftest", help="run built-in self-tests in temporary folders")
@@ -1599,6 +1899,17 @@ def main():
                 print(problem, file=sys.stderr)
             return 1
         print("check passed")
+        return 0
+
+    if args.command == "revoke":
+        try:
+            print(f"revoked {revoke_tool(args.target, ROOT)}")
+        except Rejected as rejected:
+            print(f"rejected: {rejected}", file=sys.stderr)
+            return 1
+        except (OSError, ValueError, UnicodeDecodeError) as error:
+            print(f"error: {error}", file=sys.stderr)
+            return 1
         return 0
 
     if args.command == "add":

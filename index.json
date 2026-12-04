@@ -3,6 +3,71 @@
  "version": 2,
  "items": [
   {
+   "kind": "tool",
+   "name": "text-physics",
+   "title": "Text Physics",
+   "creator": "AbsentMotion",
+   "description": "Drops text with gravity onto a floor where it bounces and settles. Makes position and rotation keyframes you can edit.",
+   "tags": [
+    "Text",
+    "Physics"
+   ],
+   "added": "2026-12-04T14:04:49Z",
+   "file": "tools/text-physics/text-physics.amtool",
+   "bytes": 3370,
+   "sha256": "00b54d2f5a7a4dd8df007ca999a7e584385292a7b49697fa5df6fb8c0a1e73b5",
+   "minVersion": 68,
+   "logo": "tools/text-physics/logo.svg"
+  },
+  {
+   "kind": "tool",
+   "name": "haptics-demo",
+   "title": "Haptics Demo",
+   "creator": "AbsentMotion",
+   "description": "Plays the vibrations a tool can use: tick, click, heavy and double. Follows the vibration setting.",
+   "tags": [
+    "Haptics"
+   ],
+   "added": "2026-12-04T14:04:48Z",
+   "file": "tools/haptics-demo/haptics-demo.amtool",
+   "bytes": 1510,
+   "sha256": "a7f36abe534a268f70c8d5715822020813cc2795b707d67d9628b2e31677f7d7",
+   "minVersion": 68,
+   "logo": "tools/haptics-demo/logo.svg"
+  },
+  {
+   "kind": "tool",
+   "name": "background-gradient",
+   "title": "Background Gradient",
+   "creator": "AbsentMotion",
+   "description": "Gives Home a gradient background in your colours. Run it again to change it, or choose Remove to go back.",
+   "tags": [
+    "Background"
+   ],
+   "added": "2026-12-04T14:04:48Z",
+   "file": "tools/background-gradient/background-gradient.amtool",
+   "bytes": 1641,
+   "sha256": "8764c6691e10c39f4492682ee97753c219ff24b865e83b0502c9dd0f7ce9e9e5",
+   "minVersion": 68,
+   "logo": "tools/background-gradient/logo.svg"
+  },
+  {
+   "kind": "tool",
+   "name": "build-timer",
+   "title": "Build Timer",
+   "creator": "AbsentMotion",
+   "description": "Shows at the top of the editor how long you have worked on the project. It pauses when you stop editing.",
+   "tags": [
+    "Timer"
+   ],
+   "added": "2026-12-04T14:04:47Z",
+   "file": "tools/build-timer/build-timer.amtool",
+   "bytes": 1763,
+   "sha256": "0c5e7ff36a1b9f171b50e9991c266a785347ec3864a2a7e4272f614aecbb1547",
+   "minVersion": 68,
+   "logo": "tools/build-timer/logo.svg"
+  },
+  {
    "kind": "brush",
    "name": "dry-ink",
    "title": "Dry Ink",

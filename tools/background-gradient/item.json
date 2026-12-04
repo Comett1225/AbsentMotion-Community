@@ -1,0 +1,16 @@
+{
+ "kind": "tool",
+ "name": "background-gradient",
+ "title": "Background Gradient",
+ "creator": "AbsentMotion",
+ "description": "Gives Home a gradient background in your colours. Run it again to change it, or choose Remove to go back.",
+ "tags": [
+  "Background"
+ ],
+ "added": "2026-12-04T14:04:48Z",
+ "file": "tools/background-gradient/background-gradient.amtool",
+ "bytes": 1641,
+ "sha256": "8764c6691e10c39f4492682ee97753c219ff24b865e83b0502c9dd0f7ce9e9e5",
+ "minVersion": 68,
+ "logo": "tools/background-gradient/logo.svg"
+}
