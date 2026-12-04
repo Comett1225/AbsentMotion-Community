@@ -1,0 +1,17 @@
+{
+ "kind": "tool",
+ "name": "frame-grab",
+ "title": "Frame Grab",
+ "creator": "AbsentMotion",
+ "description": "Takes the frame at the playhead at full project quality and copies it to the clipboard, saves it as a PNG, or both.",
+ "tags": [
+  "Screenshot",
+  "Clipboard"
+ ],
+ "added": "2026-12-04T21:54:25Z",
+ "file": "tools/frame-grab/frame-grab.amtool",
+ "bytes": 1862,
+ "sha256": "ea660b11cc8c02f11413a1870bf1a0e77106fe14047b4060dcef954f1ddb67ec",
+ "minVersion": 68,
+ "logo": "tools/frame-grab/logo.svg"
+}
