@@ -15,6 +15,19 @@ ROOT = Path(__file__).resolve().parent.parent
 BUNDLE_LIMIT = 20 * 1024 * 1024
 PRESET_LIMIT = 1 * 1024 * 1024
 EFFECT_LIMIT = 512 * 1024
+BRUSH_LIMIT = 1 * 1024 * 1024
+BRUSH_IMAGE_LIMIT = 512 * 1024
+BRUSH_IMAGE_SIDE = 1024
+BRUSH_NUMBERS = {
+    "hardness": (0.0, 1.0),
+    "minSize": (0.0, 1.0),
+    "curve": (0.1, 5.0),
+    "spacing": (0.0, 2.0),
+    "flow": (0.01, 1.0),
+    "fade": (0.0, 1.0),
+    "grain": (0.0, 1.0),
+    "grainSize": (0.05, 1000.0),
+}
 EFFECT_SKSL_LIMIT = 64 * 1024
 EFFECT_PARAM_LIMIT = 32
 EFFECT_PACK_LIMIT = 20
@@ -47,12 +60,14 @@ KIND_FOLDERS = {
     "bundles": "bundle",
     "presets": "preset",
     "effects": "effect",
+    "brushes": "brush",
 }
 REQUIRED_READMES = (
     "README.md",
     "bundles/README.md",
     "presets/README.md",
     "effects/README.md",
+    "brushes/README.md",
 )
 LAYER_TAGS = frozenset({
     "shape",
@@ -382,6 +397,91 @@ def read_preset(path):
     return title, raw_bytes, size, sha256
 
 
+def read_brush(path):
+    if not path.is_file():
+        raise Rejected(f"{path} is not a file")
+    size = path.stat().st_size
+    if size > BRUSH_LIMIT:
+        raise Rejected(f"{path.name} is {size / 1048576:.1f} MB; the limit is 1 MB")
+    raw_bytes = path.read_bytes()
+    try:
+        with zipfile.ZipFile(path) as archive:
+            names = archive.namelist()
+            if len(names) != len(set(names)) or not set(names) <= {"brush.json", "tip.png", "texture.png"}:
+                raise Rejected(f"{path.name} may only hold brush.json, tip.png and texture.png")
+            if "brush.json" not in names:
+                raise Rejected(f"{path.name} has no brush.json")
+            for name in names:
+                if archive.getinfo(name).file_size > BRUSH_IMAGE_LIMIT:
+                    raise Rejected(f"{path.name}: {name} is larger than 512 KB")
+            if archive.testzip() is not None:
+                raise Rejected(f"{path.name} is damaged")
+            details = json.loads(archive.read("brush.json"))
+            pictures = {name: archive.read(name) for name in names if name.endswith(".png")}
+    except ZIP_ERRORS as error:
+        raise Rejected(f"{path.name} is not a brush file ({error})")
+    except (ValueError, UnicodeDecodeError) as error:
+        raise Rejected(f"{path.name}: brush.json is not valid JSON ({error})")
+    if not isinstance(details, dict) or details.get("format") != "absentmotion-brush" or details.get("version") != 1:
+        raise Rejected(f"{path.name}: brush.json must have format absentmotion-brush and version 1")
+    title = details.get("name")
+    if not isinstance(title, str) or not title.strip() or len(title.strip()) > TITLE_LIMIT:
+        raise Rejected(f"{path.name}: name must be 1 to {TITLE_LIMIT} characters")
+    creator = details.get("creator", "")
+    if not isinstance(creator, str) or len(creator) > CREATOR_LIMIT:
+        raise Rejected(f"{path.name}: creator must be text of at most {CREATOR_LIMIT} characters")
+    for key, value in details.items():
+        if key in ("format", "version", "name", "creator"):
+            continue
+        if key not in BRUSH_NUMBERS:
+            raise Rejected(f"{path.name}: unknown brush setting {key!r}")
+        low, high = BRUSH_NUMBERS[key]
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not low <= value <= high:
+            raise Rejected(f"{path.name}: {key} must be a number from {low:g} to {high:g}")
+    for name, data in pictures.items():
+        if data[:8] != b"\x89PNG\r\n\x1a\n" or data[12:16] != b"IHDR":
+            raise Rejected(f"{path.name}: {name} is not a PNG picture")
+        width, height = int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
+        if not (1 <= width <= BRUSH_IMAGE_SIDE and 1 <= height <= BRUSH_IMAGE_SIDE):
+            raise Rejected(f"{path.name}: {name} must be at most {BRUSH_IMAGE_SIDE} x {BRUSH_IMAGE_SIDE} pixels")
+    return title.strip(), creator.strip(), raw_bytes, size, hashlib.sha256(raw_bytes).hexdigest()
+
+
+def add_brush(path, root=ROOT, creator=None, description=None, tags=None, title=None):
+    brush_title, brush_creator, raw_bytes, size, sha256 = read_brush(path)
+    clean_title = (title or brush_title).strip()
+    if not clean_title or len(clean_title) > TITLE_LIMIT:
+        raise Rejected(f"title must be 1 to {TITLE_LIMIT} characters")
+    clean_creator = (creator if creator is not None else brush_creator).strip()
+    if len(clean_creator) > CREATOR_LIMIT:
+        raise Rejected(f"creator is longer than {CREATOR_LIMIT} characters")
+    clean_description = (description or "").strip()
+    if len(clean_description) > DESCRIPTION_LIMIT:
+        raise Rejected(f"description is longer than {DESCRIPTION_LIMIT} characters")
+    clean_tags = parse_tags_argument(tags)
+    brushes_dir = root / "brushes"
+    brushes_dir.mkdir(parents=True, exist_ok=True)
+    name = unique_slug(brushes_dir, clean_title)
+    folder = brushes_dir / name
+    folder.mkdir(parents=True)
+    item_rel = f"brushes/{name}/{name}.ambrush"
+    (root / item_rel).write_bytes(raw_bytes)
+    info = {"kind": "brush", "name": name, "title": clean_title}
+    if clean_creator:
+        info["creator"] = clean_creator
+    if clean_description:
+        info["description"] = clean_description
+    if clean_tags:
+        info["tags"] = clean_tags
+    info["added"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    info["file"] = item_rel
+    info["bytes"] = size
+    info["sha256"] = sha256
+    (folder / "item.json").write_text(json.dumps(info, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    rebuild_index(root)
+    return f"brushes/{name}"
+
+
 CREDIT_LIMIT = 120
 
 
@@ -664,7 +764,11 @@ def add_item(path, root=ROOT, creator=None, description=None, tags=None, title=N
         return add_preset(path, root, creator=creator, description=description, tags=tags)
     if suffix in (".abmfx", ".json"):
         return add_effect(path, root, creator=creator, description=description, tags=tags, title=title, credit=credit, thumbs=thumbs, official=official, cover=cover, thumbnail=thumbnail)
-    raise Rejected(f"{path.name}: expected a .absproj bundle, an .xml preset, or an .abmfx or .json effect")
+    if suffix == ".ambrush":
+        if credit is not None or thumbs is not None or official or cover is not None or thumbnail is not None:
+            raise Rejected(f"{path.name}: --credit, --thumbs, --official, --cover and --thumbnail do not apply to brushes")
+        return add_brush(path, root, creator=creator, description=description, tags=tags, title=title)
+    raise Rejected(f"{path.name}: expected a .absproj bundle, an .xml preset, an .abmfx or .json effect, or an .ambrush brush")
 
 
 def build_index_data(root=ROOT):
@@ -768,7 +872,7 @@ def check_item_metadata(info, expected_kind, folder_prefix, problems):
     if "cover" in info and (expected_kind != "effect" or info["cover"] not in {entry.get("id") for entry in info.get("contents") or [] if isinstance(entry, dict)}):
         problems.append(f"{folder_prefix}item.json: cover must be the id of one of the pack's effects")
 
-    if expected_kind in ("preset", "effect"):
+    if expected_kind in ("preset", "effect", "brush"):
         for key in ("width", "height", "lengthMs"):
             if key in info:
                 problems.append(f"{folder_prefix}item.json: {key} is only allowed for bundles")
@@ -802,7 +906,7 @@ def check_item_folder(root, kind_dir_name, expected_kind, folder, problems):
 
     file_rel = info.get("file")
     preset_bundle = expected_kind == "preset" and isinstance(file_rel, str) and file_rel.endswith(".absproj")
-    limit = (OFFICIAL_EFFECT_LIMIT if info.get("official") is True else EFFECT_LIMIT) if expected_kind == "effect" else PRESET_LIMIT if expected_kind == "preset" and not preset_bundle else BUNDLE_LIMIT
+    limit = (OFFICIAL_EFFECT_LIMIT if info.get("official") is True else EFFECT_LIMIT) if expected_kind == "effect" else PRESET_LIMIT if expected_kind == "preset" and not preset_bundle else BRUSH_LIMIT if expected_kind == "brush" else BUNDLE_LIMIT
 
     recorded_bytes = info.get("bytes")
     if not is_non_bool_int(recorded_bytes) or recorded_bytes < 0:
@@ -830,6 +934,8 @@ def check_item_folder(root, kind_dir_name, expected_kind, folder, problems):
             )
         elif expected_kind == "effect" and file_rel not in (f"{folder_prefix}{name}.abmfx", f"{folder_prefix}{name}.json"):
             problems.append(f"{folder_prefix}item.json: effect file must be {folder_prefix}{name}.abmfx or {folder_prefix}{name}.json")
+        elif expected_kind == "brush" and file_rel != f"{folder_prefix}{name}.ambrush":
+            problems.append(f"{folder_prefix}item.json: brush file must be {folder_prefix}{name}.ambrush")
 
         target_file = root / file_rel
         if target_file.parent == folder:
@@ -858,6 +964,11 @@ def check_item_folder(root, kind_dir_name, expected_kind, folder, problems):
                         problems.append(f"{folder_prefix}: {file_rel} is a project bundle, not a preset")
                 except Rejected as rejected:
                     problems.append(f"{folder_prefix}: {rejected}")
+            if expected_kind == "brush":
+                try:
+                    read_brush(target_file)
+                except Rejected as rejected:
+                    problems.append(f"{folder_prefix}: {rejected}")
             if expected_kind == "effect":
                 try:
                     effects = read_effects(target_file, info.get("official") is True)[0]
@@ -877,11 +988,11 @@ def check_item_folder(root, kind_dir_name, expected_kind, folder, problems):
     has_valid_thumb = False
     if expected_kind == "bundle" and thumb_rel is None:
         problems.append(f"{folder_prefix}item.json: bundles must have a thumbnail")
-    if expected_kind == "preset":
+    if expected_kind in ("preset", "brush"):
         if thumb_rel is not None:
-            problems.append(f"{folder_prefix}item.json: presets have no thumbnail; the app draws the picture itself")
+            problems.append(f"{folder_prefix}item.json: {kind_dir_name} have no thumbnail; the app draws the picture itself")
         if (folder / "thumb.webp").exists():
-            problems.append(f"{folder_prefix}: presets have no thumb.webp; the app draws the picture itself")
+            problems.append(f"{folder_prefix}: {kind_dir_name} have no thumb.webp; the app draws the picture itself")
     elif expected_kind == "effect" and thumb_rel is None and (folder / "thumb.webp").exists():
         problems.append(f"{folder_prefix}: thumb.webp is only allowed with a thumbnail field in item.json")
     elif thumb_rel is not None:
@@ -1001,6 +1112,19 @@ def fake_webp(side, frames=0, ms=0):
     for _ in range(frames):
         body += chunk(b"ANMF", bytes(12) + (ms // frames).to_bytes(3, "little") + bytes(1))
     return b"RIFF" + (len(body) + 4).to_bytes(4, "little") + b"WEBP" + body
+
+
+def fake_png(width, height):
+    chunk = lambda kind, body: len(body).to_bytes(4, "big") + kind + body + zlib.crc32(kind + body).to_bytes(4, "big")
+    rows = b"".join(b"\0" + b"\xff\xff\xff\x80" * width for _ in range(height))
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", width.to_bytes(4, "big") + height.to_bytes(4, "big") + bytes([8, 6, 0, 0, 0])) + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b"")
+
+
+def create_fake_brush(path, details, pictures):
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("brush.json", json.dumps(details))
+        for name, data in pictures.items():
+            archive.writestr(name, data)
 
 
 def write_fake_thumbs(folder, ids):
@@ -1396,6 +1520,33 @@ def selftest():
             assert "the limit is" in str(rejected), rejected
         assert check_repo(root) == []
 
+        tip = fake_png(32, 24)
+        good_brush = root / "dry-ink.ambrush"
+        create_fake_brush(good_brush, {"format": "absentmotion-brush", "version": 1, "name": "Dry Ink", "creator": "Someone", "spacing": 0.2, "flow": 0.8}, {"tip.png": tip})
+        assert add_item(good_brush, root, tags="Ink, Rough") == "brushes/dry-ink"
+        brush_info = json.loads((root / "brushes/dry-ink/item.json").read_text(encoding="utf-8"))
+        assert brush_info["kind"] == "brush" and brush_info["creator"] == "Someone" and brush_info["tags"] == ["Ink", "Rough"], brush_info
+        assert any(item["kind"] == "brush" and item["file"] == "brushes/dry-ink/dry-ink.ambrush" for item in json.loads((root / "index.json").read_text())["items"])
+        assert check_repo(root) == []
+        for bad, contents, reason in (
+            ("no-json.ambrush", {"tip.png": tip}, "has no brush.json"),
+            ("wrong-format.ambrush", {"brush.json": json.dumps({"format": "other", "version": 1, "name": "X"})}, "format absentmotion-brush"),
+            ("bad-number.ambrush", {"brush.json": json.dumps({"format": "absentmotion-brush", "version": 1, "name": "X", "spacing": 9})}, "spacing must be"),
+            ("unknown.ambrush", {"brush.json": json.dumps({"format": "absentmotion-brush", "version": 1, "name": "X", "jitter": 1})}, "unknown brush setting"),
+            ("stray.ambrush", {"brush.json": json.dumps({"format": "absentmotion-brush", "version": 1, "name": "X"}), "run.sh": "echo"}, "may only hold"),
+            ("not-png.ambrush", {"brush.json": json.dumps({"format": "absentmotion-brush", "version": 1, "name": "X"}), "tip.png": b"GIF89a"}, "not a PNG"),
+            ("huge-tip.ambrush", {"brush.json": json.dumps({"format": "absentmotion-brush", "version": 1, "name": "X"}), "tip.png": fake_png(2048, 4)}, "at most 1024"),
+        ):
+            path = root / bad
+            with zipfile.ZipFile(path, "w") as archive:
+                for entry, data in contents.items():
+                    archive.writestr(entry, data)
+            expect_rejected(lambda: add_item(path, root), reason)
+        (root / "brushes/dry-ink/thumb.webp").write_bytes(fake_webp(EFFECT_THUMB_SIDE))
+        assert any("brushes have no thumb.webp" in problem for problem in check_repo(root))
+        (root / "brushes/dry-ink/thumb.webp").unlink()
+        assert check_repo(root) == []
+
     print("selftest passed")
 
 
@@ -1406,12 +1557,12 @@ def build_parser():
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
-    add_parser = subparsers.add_parser("add", help="add .absproj project or preset bundles, .xml presets, or .abmfx and .json effects")
-    add_parser.add_argument("files", nargs="+", type=Path, metavar="FILE", help="project or preset bundle (.absproj), preset (.xml), or effect (.abmfx pack or .json) files to add")
-    add_parser.add_argument("--creator", help="creator name for .xml presets and effects (at most 80 characters; effects default to their author)")
-    add_parser.add_argument("--description", help="description for .xml presets and effects (at most 500 characters)")
-    add_parser.add_argument("--tags", help="comma-separated tags for .xml presets and effects (up to 8 tags, 30 characters each)")
-    add_parser.add_argument("--title", help="title for an effect pack (a single effect uses its name)")
+    add_parser = subparsers.add_parser("add", help="add .absproj project or preset bundles, .xml presets, .abmfx and .json effects, or .ambrush brushes")
+    add_parser.add_argument("files", nargs="+", type=Path, metavar="FILE", help="project or preset bundle (.absproj), preset (.xml), effect (.abmfx pack or .json) or brush (.ambrush) files to add")
+    add_parser.add_argument("--creator", help="creator name for .xml presets, effects and brushes (at most 80 characters; effects and brushes default to their own)")
+    add_parser.add_argument("--description", help="description for .xml presets, effects and brushes (at most 500 characters)")
+    add_parser.add_argument("--tags", help="comma-separated tags for .xml presets, effects and brushes (up to 8 tags, 30 characters each)")
+    add_parser.add_argument("--title", help="title for an effect pack or a brush (a single effect uses its name, a brush its own name)")
     add_parser.add_argument("--credit", help="credit line for an effect pack, for example 'Inspired by After Motion Z' (at most 120 characters)")
     add_parser.add_argument("--official", action="store_true", help="an effect pack from the AbsentMotion team (up to 500 effects and 8 MB), shown at the top of More Effects in AbsentMotion 5.4 and later")
     add_parser.add_argument("--thumbs", type=Path, help="folder with every effect's thumbnails: <id>.webp (192x192) and <id>.hero.webp (720x720)")

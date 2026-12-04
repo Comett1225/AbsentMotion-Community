@@ -1,6 +1,6 @@
 # AbsentMotion Community
 
-Things people made with [AbsentMotion](https://github.com/Comett1225/AbsentMotion): project bundles, layer presets and effects.
+Things people made with [AbsentMotion](https://github.com/Comett1225/AbsentMotion): project bundles, layer presets, effects and drawing brushes.
 
 **Share your own: [send it with the Community form](https://forms.gle/Xyn4TiKNJ9kUPQ7x8).** Upload the file to any file hosting website (an anonymous one, Google Drive or MEGA) and paste the link in the form.
 
@@ -15,6 +15,8 @@ You can also download an item file from GitHub and import it yourself:
 
 A preset goes into **My Presets** instead of opening as a project. An effect goes into **Effects > Added**.
 
+Brushes are in the drawing tools instead (AbsentMotion 5.5 or later): pick the **Brush** tool, open its settings, tap **Brush type**, **More brushes…** and **Community**. See [brushes/README.md](brushes/README.md).
+
 ## Sharing your own
 
 Only the maintainer adds items to this repository. Everything is checked by a person before it goes up.
@@ -24,6 +26,7 @@ Only the maintainer adds items to this repository. Everything is checked by a pe
 - Upload the `.absproj` file to any file hosting website: an anonymous one works, and so do Google Drive and MEGA. Anyone with the link must be able to download it.
 - Paste the link in the [Community form](https://forms.gle/Xyn4TiKNJ9kUPQ7x8) (also at the top of the Community tab in the app) and choose Project, Preset or Effect.
 - To make an effect, read [effects/README.md](effects/README.md): it explains the effect file, its settings and its shader, with an example.
+- To make a brush, read [brushes/README.md](brushes/README.md): it explains the `.ambrush` file, its settings and its pictures.
 
 ## Rules
 
@@ -31,6 +34,7 @@ Only the maintainer adds items to this repository. Everything is checked by a pe
 - Preset bundles must be 20 MB or smaller. Older `.xml` presets must be 1 MB or smaller.
 - Effect files (`.json` or `.abmfx` packs) must be 512 KB or smaller. No effects taken or converted from another app's files.
 - Every effect needs a small and a large thumbnail (see [Pictures](#pictures)). An effect without both is not added.
+- Brush files (`.ambrush`) must be 1 MB or smaller and made by you: no brushes that came with another app or from a paid or personal-use-only pack.
 - Edits can use clips from shows, anime, films and music videos. If you share someone else's edit, project, preset or art, credit them in the description. Paid assets are not allowed.
 - If something you made was shared here and you want it taken down, contact **comett1225** on Discord.
 - Items are shared under CC BY 4.0 per [LICENSE-ITEMS.md](LICENSE-ITEMS.md). Clips from shows, anime and films in an edit stay with their owners and are not part of that licence.
@@ -41,6 +45,7 @@ Every picture in the Community tab shows the item itself.
 
 - A bundle's picture is a frame of its own project. The creator picks the moment and the square when exporting the Community bundle, and `scripts/community.py` copies that picture out of the bundle.
 - A preset has no picture file. The app draws the preset itself on its placeholder and shows its most visible moment.
+- A brush has no picture file either. The app draws a sample stroke with the brush.
 - Every effect has two pictures of its own in the item's `thumbs` folder, named after the effect's `id`:
 
 | File | Shown | Size | Kind | At most |
@@ -73,6 +78,9 @@ effects/<name>/thumbs/<id>.webp       small effect thumbnail (192 x 192, at most
 effects/<name>/thumbs/<id>.hero.webp  large effect thumbnail (720 x 720, at most 150 KB)
 effects/<name>/thumb.webp       optional picture of a pack (at most 4 MB)
 effects/<name>/item.json        effect details
+brushes/README.md               how to make and share brushes
+brushes/<name>/<name>.ambrush   one brush (at most 1 MB)
+brushes/<name>/item.json        brush details
 scripts/community.py            maintainer script
 .github/workflows/check.yml     CI workflow
 ```

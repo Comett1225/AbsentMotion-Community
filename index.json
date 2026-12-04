@@ -3,6 +3,22 @@
  "version": 2,
  "items": [
   {
+   "kind": "brush",
+   "name": "dry-ink",
+   "title": "Dry Ink",
+   "creator": "AbsentMotion",
+   "description": "A rough, dry ink brush made by the AbsentMotion team: a ragged tip with gaps and a light paper grain. Press harder for a wider, darker line.",
+   "tags": [
+    "Ink",
+    "Sketch",
+    "Rough"
+   ],
+   "added": "2026-12-04T12:38:42Z",
+   "file": "brushes/dry-ink/dry-ink.ambrush",
+   "bytes": 28279,
+   "sha256": "a811bfdcb161224f5585a4c8ea343baeef8a37102174da1ede7296c5937275de"
+  },
+  {
    "kind": "effect",
    "name": "recompression-glitch",
    "title": "Recompression Glitch",
