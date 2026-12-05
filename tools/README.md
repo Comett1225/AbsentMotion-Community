@@ -61,7 +61,6 @@ A tool is only added when:
 
 - [text-physics](text-physics): drops text with gravity onto a floor and makes keyframes. Its maths is a WebAssembly module built from C, with the same code in Rust.
 - [background-gradient](background-gradient): gives Home a gradient background in your colours.
-- [haptics-demo](haptics-demo): plays each vibration a tool can use.
 - [build-timer](build-timer): shows at the top of the editor how long you have worked on a project.
 
 ## Licence
