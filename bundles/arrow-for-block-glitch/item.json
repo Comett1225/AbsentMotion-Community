@@ -1,0 +1,23 @@
+{
+ "kind": "bundle",
+ "name": "arrow-for-block-glitch",
+ "title": "arrow for block glitch",
+ "description": "arrow for block gitch by red_sopeak",
+ "creator": "red_sopeak",
+ "madeWith": "5.5.3",
+ "width": 1080,
+ "height": 1080,
+ "fps": 60,
+ "lengthMs": 1015,
+ "thumbnailMs": 283,
+ "effects": [
+  "absent.chromakey",
+  "absent.motionblur"
+ ],
+ "licence": "CC BY 4.0",
+ "added": "2026-12-09T18:23:53Z",
+ "file": "bundles/arrow-for-block-glitch/arrow-for-block-glitch.absproj",
+ "bytes": 24844,
+ "sha256": "4afd108d93e4fc89e08c3125dc60438b27159eb056fea38c43f1f7226a683f00",
+ "thumbnail": "bundles/arrow-for-block-glitch/thumb.webp"
+}

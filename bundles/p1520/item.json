@@ -1,0 +1,27 @@
+{
+ "kind": "bundle",
+ "name": "p1520",
+ "title": "p1520",
+ "creator": "Astro",
+ "madeWith": "5.4.6",
+ "width": 1920,
+ "height": 1080,
+ "fps": 60,
+ "lengthMs": 8665,
+ "thumbnailMs": 4332,
+ "effects": [
+  "absent.bend",
+  "absent.crop",
+  "absent.displacementmap",
+  "absent.huesaturation",
+  "absent.invert",
+  "absent.mirror",
+  "user.your-name.vegas-mirror"
+ ],
+ "licence": "CC BY 4.0",
+ "added": "2026-12-09T18:23:53Z",
+ "file": "bundles/p1520/p1520.absproj",
+ "bytes": 765084,
+ "sha256": "b8f86860a403beb001a45406fd113d4dbc167409a52af8f5092e4ab59b309467",
+ "thumbnail": "bundles/p1520/thumb.webp"
+}
