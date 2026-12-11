@@ -1,7 +1,7 @@
 {
  "kind": "effect",
  "name": "compositor-fx",
- "title": "Compositor FX",
+ "title": "AE Compositor",
  "creator": "AbsentMotion",
  "description": "147 effects inspired by the effects that come with After Effects: colour correction, keying and mattes, blurs and sharpening, distortions, noise and generators, stylize looks, simulations and transitions. Each effect's description names the effect it is based on.",
  "tags": [

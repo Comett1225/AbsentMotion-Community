@@ -1,9 +1,9 @@
 {
  "kind": "effect",
  "name": "studio-fx",
- "title": "Studio FX",
+ "title": "AE Studio",
  "creator": "AbsentMotion",
- "description": "247 effects inspired by the Sapphire plugin set: glows, glints, flares and light leaks, blurs and defocus, distortions and warps, kaleidoscopes, textures and generators, lightning, film and video damage looks, and dozens of transitions and wipes. Each effect's description names the effect it is based on.",
+ "description": "247 effects inspired by the Sapphire plugins for After Effects: glows, glints, flares and light leaks, blurs and defocus, distortions and warps, kaleidoscopes, textures and generators, lightning, film and video damage looks, and dozens of transitions and wipes. Each effect's description names the effect it is based on.",
  "tags": [
   "Glow",
   "Blur",
