@@ -1,0 +1,141 @@
+{
+  "id": "deep-glow",
+  "name": "Deep Glow",
+  "category": "color",
+  "description": "Physically inspired glow: four Gaussian layers add up to an inverse-square style falloff, with a warm-core to blue-halo scatter control, threshold, tint and optional grain. Inspired by the Deep Glow plugin for After Effects.",
+  "author": "MOTIONSALT",
+  "licence": "CC BY 4.0",
+  "version": 8,
+  "minVersion": 63,
+  "params": [
+    {
+      "id": "intensity",
+      "label": "Intensity",
+      "type": "float",
+      "default": 2.2,
+      "min": 0,
+      "max": 8,
+      "step": 0.01
+    },
+    {
+      "id": "radius",
+      "label": "Radius",
+      "type": "float",
+      "default": 80,
+      "min": 2,
+      "max": 400,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "id": "threshold",
+      "label": "Threshold",
+      "type": "float",
+      "default": 0.3,
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "percent": true
+    },
+    {
+      "id": "knee",
+      "label": "Softness",
+      "type": "float",
+      "default": 0.35,
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "percent": true
+    },
+    {
+      "id": "falloff",
+      "label": "Falloff (Tight to Wide)",
+      "type": "float",
+      "default": 0.5,
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "percent": true
+    },
+    {
+      "id": "scatter",
+      "label": "Scatter (Warm to Blue)",
+      "type": "float",
+      "default": 0,
+      "min": -1,
+      "max": 1,
+      "step": 0.01
+    },
+    {
+      "id": "tint",
+      "label": "Glow Color",
+      "type": "color",
+      "default": "#ffffff"
+    },
+    {
+      "id": "tintAmount",
+      "label": "Color Amount",
+      "type": "float",
+      "default": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "percent": true
+    },
+    {
+      "id": "grain",
+      "label": "Grain",
+      "type": "float",
+      "default": 0.1,
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "percent": true
+    },
+    {
+      "id": "glowOnly",
+      "label": "Glow Only",
+      "type": "switch",
+      "default": false
+    }
+  ],
+  "when": {
+    "param": "intensity",
+    "above": 0.001
+  },
+  "passes": [
+    {
+      "target": "ha",
+      "sksl": "uniform shader image;\nuniform float2 size;\nuniform float radius;\nuniform float threshold;\nuniform float knee;\nfloat h2(float2 p) {\n    float3 p3 = fract(float3(p.xyx) * 0.1031);\n    p3 += dot(p3, p3.yzx + 33.33);\n    return fract((p3.x + p3.y) * p3.z);\n}\n\nhalf4 main(float2 coord) {\n    float sigma = max(radius * 0.0600, 0.7);\n    float stp = max(1.0, sigma * 0.3);\n    float4 acc = float4(0.0);\n    float wsum = 0.0;\n    for (int i = -10; i <= 10; i++) {\n        float x = float(i) * stp;\n        float w = exp(-0.5 * (x * x) / (sigma * sigma));\n        float4 c = float4(image.eval(coord + float2(x, 0.0)));\n        float3 u = c.rgb / max(c.a, 0.0001);\n        float lum = max(u.r, max(u.g, u.b));\n        c *= smoothstep(threshold, threshold + max(knee, 0.0001), lum);\n        acc += c * w;\n        wsum += w;\n    }\n    float4 r = acc / max(wsum, 0.0001);\n    if (r.a > 0.00001) {\n        float3 n = float3(h2(coord + 1.0), h2(coord * 1.7 + 4.1), h2(coord * 0.6 + 8.7));\n        r.rgb += (n - 0.5) / 255.0;\n        r.a += (h2(coord + 12.3) - 0.5) / 255.0;\n    }\n    return half4(max(r, float4(0.0)));\n}\n"
+    },
+    {
+      "target": "a",
+      "sksl": "uniform shader ha;\nuniform float2 size;\nuniform float radius;\nfloat h2(float2 p) {\n    float3 p3 = fract(float3(p.xyx) * 0.1031);\n    p3 += dot(p3, p3.yzx + 33.33);\n    return fract((p3.x + p3.y) * p3.z);\n}\n\nhalf4 main(float2 coord) {\n    float sigma = max(radius * 0.0600, 0.7);\n    float stp = max(1.0, sigma * 0.3);\n    float4 acc = float4(0.0);\n    float wsum = 0.0;\n    for (int i = -10; i <= 10; i++) {\n        float x = float(i) * stp;\n        float w = exp(-0.5 * (x * x) / (sigma * sigma));\n        float4 c = float4(ha.eval(coord + float2(0.0, x)));\n        acc += c * w;\n        wsum += w;\n    }\n    float4 r = acc / max(wsum, 0.0001);\n    if (r.a > 0.00001) {\n        float3 n = float3(h2(coord + 14.0), h2(coord * 1.7 + 17.1), h2(coord * 0.6 + 21.7));\n        r.rgb += (n - 0.5) / 255.0;\n        r.a += (h2(coord + 25.3) - 0.5) / 255.0;\n    }\n    return half4(max(r, float4(0.0)));\n}\n"
+    },
+    {
+      "target": "hb",
+      "sksl": "uniform shader a;\nuniform float2 size;\nuniform float radius;\nfloat h2(float2 p) {\n    float3 p3 = fract(float3(p.xyx) * 0.1031);\n    p3 += dot(p3, p3.yzx + 33.33);\n    return fract((p3.x + p3.y) * p3.z);\n}\n\nhalf4 main(float2 coord) {\n    float sigma = max(radius * 0.1375, 0.7);\n    float stp = max(1.0, sigma * 0.3);\n    float4 acc = float4(0.0);\n    float wsum = 0.0;\n    for (int i = -10; i <= 10; i++) {\n        float x = float(i) * stp;\n        float w = exp(-0.5 * (x * x) / (sigma * sigma));\n        float4 c = float4(a.eval(coord + float2(x, 0.0)));\n        acc += c * w;\n        wsum += w;\n    }\n    float4 r = acc / max(wsum, 0.0001);\n    if (r.a > 0.00001) {\n        float3 n = float3(h2(coord + 27.0), h2(coord * 1.7 + 30.1), h2(coord * 0.6 + 34.7));\n        r.rgb += (n - 0.5) / 255.0;\n        r.a += (h2(coord + 38.3) - 0.5) / 255.0;\n    }\n    return half4(max(r, float4(0.0)));\n}\n"
+    },
+    {
+      "target": "b",
+      "sksl": "uniform shader hb;\nuniform float2 size;\nuniform float radius;\nfloat h2(float2 p) {\n    float3 p3 = fract(float3(p.xyx) * 0.1031);\n    p3 += dot(p3, p3.yzx + 33.33);\n    return fract((p3.x + p3.y) * p3.z);\n}\n\nhalf4 main(float2 coord) {\n    float sigma = max(radius * 0.1375, 0.7);\n    float stp = max(1.0, sigma * 0.3);\n    float4 acc = float4(0.0);\n    float wsum = 0.0;\n    for (int i = -10; i <= 10; i++) {\n        float x = float(i) * stp;\n        float w = exp(-0.5 * (x * x) / (sigma * sigma));\n        float4 c = float4(hb.eval(coord + float2(0.0, x)));\n        acc += c * w;\n        wsum += w;\n    }\n    float4 r = acc / max(wsum, 0.0001);\n    if (r.a > 0.00001) {\n        float3 n = float3(h2(coord + 40.0), h2(coord * 1.7 + 43.1), h2(coord * 0.6 + 47.7));\n        r.rgb += (n - 0.5) / 255.0;\n        r.a += (h2(coord + 51.3) - 0.5) / 255.0;\n    }\n    return half4(max(r, float4(0.0)));\n}\n"
+    },
+    {
+      "target": "hc",
+      "sksl": "uniform shader b;\nuniform float2 size;\nuniform float radius;\nfloat h2(float2 p) {\n    float3 p3 = fract(float3(p.xyx) * 0.1031);\n    p3 += dot(p3, p3.yzx + 33.33);\n    return fract((p3.x + p3.y) * p3.z);\n}\n\nhalf4 main(float2 coord) {\n    float sigma = max(radius * 0.3491, 0.7);\n    float stp = max(1.0, sigma * 0.3);\n    float4 acc = float4(0.0);\n    float wsum = 0.0;\n    for (int i = -10; i <= 10; i++) {\n        float x = float(i) * stp;\n        float w = exp(-0.5 * (x * x) / (sigma * sigma));\n        float4 c = float4(b.eval(coord + float2(x, 0.0)));\n        acc += c * w;\n        wsum += w;\n    }\n    float4 r = acc / max(wsum, 0.0001);\n    if (r.a > 0.00001) {\n        float3 n = float3(h2(coord + 53.0), h2(coord * 1.7 + 56.1), h2(coord * 0.6 + 60.7));\n        r.rgb += (n - 0.5) / 255.0;\n        r.a += (h2(coord + 64.3) - 0.5) / 255.0;\n    }\n    return half4(max(r, float4(0.0)));\n}\n"
+    },
+    {
+      "target": "c",
+      "sksl": "uniform shader hc;\nuniform float2 size;\nuniform float radius;\nfloat h2(float2 p) {\n    float3 p3 = fract(float3(p.xyx) * 0.1031);\n    p3 += dot(p3, p3.yzx + 33.33);\n    return fract((p3.x + p3.y) * p3.z);\n}\n\nhalf4 main(float2 coord) {\n    float sigma = max(radius * 0.3491, 0.7);\n    float stp = max(1.0, sigma * 0.3);\n    float4 acc = float4(0.0);\n    float wsum = 0.0;\n    for (int i = -10; i <= 10; i++) {\n        float x = float(i) * stp;\n        float w = exp(-0.5 * (x * x) / (sigma * sigma));\n        float4 c = float4(hc.eval(coord + float2(0.0, x)));\n        acc += c * w;\n        wsum += w;\n    }\n    float4 r = acc / max(wsum, 0.0001);\n    if (r.a > 0.00001) {\n        float3 n = float3(h2(coord + 66.0), h2(coord * 1.7 + 69.1), h2(coord * 0.6 + 73.7));\n        r.rgb += (n - 0.5) / 255.0;\n        r.a += (h2(coord + 77.3) - 0.5) / 255.0;\n    }\n    return half4(max(r, float4(0.0)));\n}\n"
+    },
+    {
+      "target": "hd",
+      "sksl": "uniform shader c;\nuniform float2 size;\nuniform float radius;\nfloat h2(float2 p) {\n    float3 p3 = fract(float3(p.xyx) * 0.1031);\n    p3 += dot(p3, p3.yzx + 33.33);\n    return fract((p3.x + p3.y) * p3.z);\n}\n\nhalf4 main(float2 coord) {\n    float sigma = max(radius * 0.8707, 0.7);\n    float stp = max(1.0, sigma * 0.3);\n    float4 acc = float4(0.0);\n    float wsum = 0.0;\n    for (int i = -10; i <= 10; i++) {\n        float x = float(i) * stp;\n        float w = exp(-0.5 * (x * x) / (sigma * sigma));\n        float4 c = float4(c.eval(coord + float2(x, 0.0)));\n        acc += c * w;\n        wsum += w;\n    }\n    float4 r = acc / max(wsum, 0.0001);\n    if (r.a > 0.00001) {\n        float3 n = float3(h2(coord + 79.0), h2(coord * 1.7 + 82.1), h2(coord * 0.6 + 86.7));\n        r.rgb += (n - 0.5) / 255.0;\n        r.a += (h2(coord + 90.3) - 0.5) / 255.0;\n    }\n    return half4(max(r, float4(0.0)));\n}\n"
+    },
+    {
+      "target": "d",
+      "sksl": "uniform shader hd;\nuniform float2 size;\nuniform float radius;\nfloat h2(float2 p) {\n    float3 p3 = fract(float3(p.xyx) * 0.1031);\n    p3 += dot(p3, p3.yzx + 33.33);\n    return fract((p3.x + p3.y) * p3.z);\n}\n\nhalf4 main(float2 coord) {\n    float sigma = max(radius * 0.8707, 0.7);\n    float stp = max(1.0, sigma * 0.3);\n    float4 acc = float4(0.0);\n    float wsum = 0.0;\n    for (int i = -10; i <= 10; i++) {\n        float x = float(i) * stp;\n        float w = exp(-0.5 * (x * x) / (sigma * sigma));\n        float4 c = float4(hd.eval(coord + float2(0.0, x)));\n        acc += c * w;\n        wsum += w;\n    }\n    float4 r = acc / max(wsum, 0.0001);\n    if (r.a > 0.00001) {\n        float3 n = float3(h2(coord + 92.0), h2(coord * 1.7 + 95.1), h2(coord * 0.6 + 99.7));\n        r.rgb += (n - 0.5) / 255.0;\n        r.a += (h2(coord + 103.3) - 0.5) / 255.0;\n    }\n    return half4(max(r, float4(0.0)));\n}\n"
+    }
+  ],
+  "sksl": "uniform shader image;\nuniform shader a;\nuniform shader b;\nuniform shader c;\nuniform shader d;\nuniform float2 size;\nuniform float time;\nuniform float intensity;\nuniform float falloff;\nuniform float scatter;\nuniform float tintAmount;\nuniform float grain;\nuniform float glowOnly;\nlayout(color) uniform half4 tint;\n\nfloat h2(float2 p) {\n    float3 p3 = fract(float3(p.xyx) * 0.1031);\n    p3 += dot(p3, p3.yzx + 33.33);\n    return fract((p3.x + p3.y) * p3.z);\n}\n\nhalf4 main(float2 coord) {\n    float4 base = float4(image.eval(coord));\n    float4 L0 = float4(a.eval(coord));\n    float4 L1 = float4(b.eval(coord));\n    float4 L2 = float4(c.eval(coord));\n    float4 L3 = float4(d.eval(coord));\n    float fo = (falloff - 0.5) * 2.4;\n    float w0 = exp(fo * -1.5);\n    float w1 = exp(fo * -0.5);\n    float w2 = exp(fo * 0.5);\n    float w3 = exp(fo * 1.5);\n    float s = scatter * 0.9;\n    float4 g = float4(0.0);\n    // each level has its own per-channel weight: blue reaches further than red\n    g.r = L0.r * w0 * exp(s * 1.0) + L1.r * w1 * exp(s * 0.333) + L2.r * w2 * exp(s * -0.333) + L3.r * w3 * exp(s * -1.0);\n    g.g = L0.g * w0 + L1.g * w1 + L2.g * w2 + L3.g * w3;\n    g.b = L0.b * w0 * exp(s * -1.0) + L1.b * w1 * exp(s * -0.333) + L2.b * w2 * exp(s * 0.333) + L3.b * w3 * exp(s * 1.0);\n    g.a = L0.a * w0 + L1.a * w1 + L2.a * w2 + L3.a * w3;\n    g *= intensity;\n    float lum = dot(g.rgb, float3(0.2126, 0.7152, 0.0722));\n    g.rgb = mix(g.rgb, float3(tint.rgb) * lum * 1.6, tintAmount);\n    float gr = 1.0 + (h2(coord + floor(time * 24.0) * 17.0) - 0.5) * grain * 2.0;\n    g *= gr;\n    float3 gm = float3(1.0) - exp(-g.rgb);\n    float dn = (h2(coord * 0.77 + 5.0) - 0.5) / 128.0;\n    gm = max(gm + dn * (gm + 0.02), float3(0.0));\n    float galpha = max(1.0 - exp(-g.a), max(gm.r, max(gm.g, gm.b)));\n    if (glowOnly > 0.5) return half4(half3(gm), half(galpha));\n    float3 rgb = base.rgb + gm - base.rgb * gm;\n    float al = base.a + galpha - base.a * galpha;\n    return half4(half3(rgb), half(al));\n}\n"
+}

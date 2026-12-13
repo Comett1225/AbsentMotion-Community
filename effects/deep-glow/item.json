@@ -1,0 +1,25 @@
+{
+ "kind": "effect",
+ "name": "deep-glow",
+ "title": "Deep Glow",
+ "creator": "MOTIONSALT",
+ "description": "Physically inspired glow: four Gaussian layers add up to an inverse-square style falloff, with a warm-core to blue-halo scatter control, threshold, tint and optional grain. Inspired by the Deep Glow plugin for After Effects.",
+ "tags": [
+  "Glow",
+  "Light"
+ ],
+ "added": "2026-12-13T06:25:21Z",
+ "file": "effects/deep-glow/deep-glow.json",
+ "bytes": 12259,
+ "sha256": "3fe4876a61dc4cb1d0504b91f5f87bc5b50e2b2fc19374587a967ac949798f77",
+ "contents": [
+  {
+   "id": "motionsalt.deep-glow",
+   "name": "Deep Glow",
+   "version": 8,
+   "minVersion": 63,
+   "thumbnail": "effects/deep-glow/thumbs/deep-glow.webp",
+   "hero": "effects/deep-glow/thumbs/deep-glow.hero.webp"
+  }
+ ]
+}

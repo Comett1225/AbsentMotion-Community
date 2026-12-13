@@ -1,0 +1,33 @@
+{
+ "kind": "bundle",
+ "name": "deli-jugg-cc",
+ "title": "deli jugg cc",
+ "description": "just free cc JUGG style",
+ "tags": [
+  "Preset",
+  "Effects"
+ ],
+ "creator": "presetdely",
+ "madeWith": "5.6.0",
+ "width": 1440,
+ "height": 1080,
+ "fps": 15,
+ "lengthMs": 14566,
+ "thumbnailMs": 1133,
+ "effects": [
+  "absent.backdrop",
+  "absent.exposure",
+  "absent.flicker",
+  "absent.gaussianblur",
+  "absent.noise",
+  "absent.saturationvibrance",
+  "absent.softglow",
+  "absent.timecode"
+ ],
+ "licence": "CC BY 4.0",
+ "added": "2026-12-13T06:06:26Z",
+ "file": "bundles/deli-jugg-cc/deli-jugg-cc.absproj",
+ "bytes": 19670129,
+ "sha256": "63da1525a623be475fc58afe999a4e2a3daa9f0094a55b3ac29d9b88b4f8ad0b",
+ "thumbnail": "bundles/deli-jugg-cc/thumb.webp"
+}

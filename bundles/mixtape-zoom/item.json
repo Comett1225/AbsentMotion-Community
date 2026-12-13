@@ -1,0 +1,25 @@
+{
+ "kind": "bundle",
+ "name": "mixtape-zoom",
+ "title": "mixtape zoom",
+ "description": "zoom like @void-ed91, @WSH9IN3 etc..",
+ "creator": "@ShvrkEditz",
+ "madeWith": "5.5.4",
+ "width": 1080,
+ "height": 1080,
+ "fps": 60,
+ "lengthMs": 1499,
+ "thumbnailMs": 749,
+ "effects": [
+  "absent.backdrop",
+  "absent.circularripple",
+  "absent.oscillate",
+  "absent.tiles"
+ ],
+ "licence": "CC BY 4.0",
+ "added": "2026-12-13T06:06:26Z",
+ "file": "bundles/mixtape-zoom/mixtape-zoom.absproj",
+ "bytes": 352290,
+ "sha256": "637da1ebc68359ebbb309253e7093bba329e47d6c3ed43f40c3fcdc6fc35bccf",
+ "thumbnail": "bundles/mixtape-zoom/thumb.webp"
+}
