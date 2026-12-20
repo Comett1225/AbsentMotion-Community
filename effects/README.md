@@ -96,7 +96,7 @@ Keep it fast: the shader runs for every pixel of every frame. Avoid long loops.
 
 ### Packs
 
-To share several effects at once, put their `.json` files in a ZIP file (at the top level, not in a folder) and rename it from `.zip` to `.abmfx`. A pack can hold up to 20 effects and must be 512 KB or smaller. Every effect in a pack needs the same `author`.
+To share several effects at once, put their `.json` files in a ZIP file (at the top level, not in a folder) and rename it from `.zip` to `.abmfx`. A pack can hold up to 200 effects and must be 512 KB or smaller. A pack of more than 20 effects needs AbsentMotion 5.7 or later. Every effect in a pack needs the same `author`.
 
 ### Updates and names
 
@@ -124,7 +124,7 @@ A person checks every effect before it goes up.
 
 - You wrote the shader, or its licence lets you share it and you say where it came from in the description.
 - No effects taken or converted from another app's files. Making your own effect that looks like one in another app is fine: say what inspired it.
-- One effect file is 512 KB or smaller, and a pack holds up to 20 effects.
+- One effect file is 512 KB or smaller, and a pack holds up to 200 effects (more than 20 needs AbsentMotion 5.7 or later).
 - Every effect has a small and a large thumbnail (see [Thumbnails](#thumbnails)).
 - Effects are shared under CC BY 4.0 per [LICENSE-ITEMS.md](../LICENSE-ITEMS.md), unless the effect's `licence` field says otherwise.
 - If something you made was shared here and you want it taken down, contact **comett1225** on Discord.

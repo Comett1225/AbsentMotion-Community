@@ -38,7 +38,9 @@ BRUSH_NUMBERS = {
 }
 EFFECT_SKSL_LIMIT = 64 * 1024
 EFFECT_PARAM_LIMIT = 32
-EFFECT_PACK_LIMIT = 20
+EFFECT_PACK_LIMIT = 200
+OLD_EFFECT_PACK_LIMIT = 20
+BIG_PACK_VERSION = 79
 OFFICIAL_EFFECT_LIMIT = 8 * 1024 * 1024
 OFFICIAL_PACK_LIMIT = 500
 EFFECT_THUMB_SIDE = 192
@@ -911,6 +913,8 @@ def add_effect(path, root=ROOT, creator=None, description=None, tags=None, title
         info["cover"] = next(entry["id"] for entry, effect in zip(info["contents"], effects) if effect["id"] == cover_id)
     if official:
         info["official"] = True
+    elif len(effects) > OLD_EFFECT_PACK_LIMIT:
+        info["minVersion"] = max(BIG_PACK_VERSION, info.get("minVersion", 0))
     (folder / "item.json").write_text(json.dumps(info, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     rebuild_index(root)
     return f"effects/{name}"
@@ -1269,6 +1273,8 @@ def check_item_folder(root, kind_dir_name, expected_kind, folder, problems):
                     effects = read_effects(target_file, info.get("official") is True)[0]
                     if info.get("contents") != effect_contents(effects, effects[0].get("author"), folder_prefix):
                         problems.append(f"{folder_prefix}item.json: contents must list every effect as creator.id with its name, version, thumbnail and hero")
+                    if info.get("official") is not True and len(effects) > OLD_EFFECT_PACK_LIMIT and (not is_non_bool_int(info.get("minVersion")) or info["minVersion"] < BIG_PACK_VERSION):
+                        problems.append(f"{folder_prefix}item.json: a pack of more than {OLD_EFFECT_PACK_LIMIT} effects needs minVersion {BIG_PACK_VERSION} or higher")
                     effect_pictures = {picture for effect in effects for picture in effect_picture_names(effect["id"])}
                     for effect in effects:
                         for picture, hero in zip(effect_picture_names(effect["id"]), (False, True)):
@@ -1819,6 +1825,20 @@ def selftest():
         except Rejected as rejected:
             assert "the limit is" in str(rejected), rejected
         assert check_repo(root) == []
+        wide = root / "wide.abmfx"
+        wide_ids = [f"w{number}" for number in range(OLD_EFFECT_PACK_LIMIT + 1)]
+        with zipfile.ZipFile(wide, "w") as archive:
+            for effect_id in wide_ids:
+                archive.writestr(f"{effect_id}.json", json.dumps(dict(effect, id=effect_id)))
+        write_fake_thumbs(thumbs, wide_ids)
+        assert add_item(wide, root, title="Wide", thumbs=thumbs) == "effects/wide"
+        wide_info = json.loads((root / "effects/wide/item.json").read_text(encoding="utf-8"))
+        assert wide_info["minVersion"] == BIG_PACK_VERSION, wide_info.get("minVersion")
+        assert check_repo(root) == []
+        (root / "effects/wide/item.json").write_text(json.dumps(dict(wide_info, minVersion=1)), encoding="utf-8")
+        assert any(f"needs minVersion {BIG_PACK_VERSION}" in problem for problem in check_repo(root))
+        shutil.rmtree(root / "effects/wide")
+        rebuild_index(root)
 
         tip = fake_png(32, 24)
         good_brush = root / "dry-ink.ambrush"
