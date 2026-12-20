@@ -1,0 +1,73 @@
+{
+ "kind": "effect",
+ "name": "prism-forge-pinch-sketch-and-spin",
+ "title": "Prism Forge Pinch, Sketch and Spin",
+ "creator": "Prism Forge",
+ "tags": [
+  "Distort",
+  "Stylize"
+ ],
+ "added": "2026-12-20T01:59:23Z",
+ "file": "effects/prism-forge-pinch-sketch-and-spin/prism-forge-pinch-sketch-and-spin.abmfx",
+ "bytes": 7893,
+ "sha256": "91662d57734c6a3643d9b4977f73e8662383a5844a56a53fb44628d8f596b77c",
+ "contents": [
+  {
+   "id": "prism-forge.gradient-fade-mask",
+   "name": "Gradient Fade Mask",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-pinch-sketch-and-spin/thumbs/gradient-fade-mask.webp",
+   "hero": "effects/prism-forge-pinch-sketch-and-spin/thumbs/gradient-fade-mask.hero.webp"
+  },
+  {
+   "id": "prism-forge.pencil-sketch",
+   "name": "Pencil Sketch",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-pinch-sketch-and-spin/thumbs/pencil-sketch.webp",
+   "hero": "effects/prism-forge-pinch-sketch-and-spin/thumbs/pencil-sketch.hero.webp"
+  },
+  {
+   "id": "prism-forge.pinch-punch-plus",
+   "name": "Pinch Punch Plus",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-pinch-sketch-and-spin/thumbs/pinch-punch-plus.webp",
+   "hero": "effects/prism-forge-pinch-sketch-and-spin/thumbs/pinch-punch-plus.hero.webp"
+  },
+  {
+   "id": "prism-forge.ripple-3d",
+   "name": "Ripple 3D",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-pinch-sketch-and-spin/thumbs/ripple-3d.webp",
+   "hero": "effects/prism-forge-pinch-sketch-and-spin/thumbs/ripple-3d.hero.webp"
+  },
+  {
+   "id": "prism-forge.sine-waves-grid",
+   "name": "Sine Waves Grid",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-pinch-sketch-and-spin/thumbs/sine-waves-grid.webp",
+   "hero": "effects/prism-forge-pinch-sketch-and-spin/thumbs/sine-waves-grid.hero.webp"
+  },
+  {
+   "id": "prism-forge.spin-360",
+   "name": "Spin 360",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-pinch-sketch-and-spin/thumbs/spin-360.webp",
+   "hero": "effects/prism-forge-pinch-sketch-and-spin/thumbs/spin-360.hero.webp"
+  },
+  {
+   "id": "prism-forge.steady-crop",
+   "name": "Steady Crop",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-pinch-sketch-and-spin/thumbs/steady-crop.webp",
+   "hero": "effects/prism-forge-pinch-sketch-and-spin/thumbs/steady-crop.hero.webp"
+  },
+  {
+   "id": "prism-forge.two-tone-map",
+   "name": "Two Tone Map",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-pinch-sketch-and-spin/thumbs/two-tone-map.webp",
+   "hero": "effects/prism-forge-pinch-sketch-and-spin/thumbs/two-tone-map.hero.webp"
+  }
+ ],
+ "cover": "prism-forge.ripple-3d"
+}

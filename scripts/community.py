@@ -20,6 +20,11 @@ PRESET_LIMIT = 1 * 1024 * 1024
 EFFECT_LIMIT = 512 * 1024
 BRUSH_LIMIT = 1 * 1024 * 1024
 BRUSH_IMAGE_LIMIT = 512 * 1024
+THEME_LIMIT = 64 * 1024
+THEME_NAME_LIMIT = 40
+THEME_COLOURS = frozenset({"TopBar","PreviewBg","TimelineBg","Panel","PanelInset","Button","Field","FieldHi","Chosen","Well","Deepest","Line","MenuLine","KeyDigit","KeySymbol","Scrim","PressEditor","OnDark","OnDarkDim","Caption","Faint","Inactive","OnScrim","Accent","AccentLit","AccentGlow","AccentDeep","OnAccent","Cool","CoolDeep","Gold","Favorite","Warning","Bookmark","LayerBar","LayerBarStripe","TextBar","TextBarStripe","AudioBar","AudioWave","OnBar","OnAudioBar","HomeBg","Card","SheetBg","Navy","HomeAccent","OnNavy","OnNavyAccent","NavyHi","NavyLine","HomeInk","HomeMid","HomeDim","HomeFaint","HomeLine","HomePanel","HomeDrawer","SwitchOff","Thumb","MenuScrim","PressHome","SelectionBorder","SelectionHandle"})
+THEME_DEVICES = ("phone", "tablet", "computer")
+THEME_COLOUR_PATTERN = re.compile(r"#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})")
 BRUSH_IMAGE_SIDE = 1024
 BRUSH_NUMBERS = {
     "hardness": (0.0, 1.0),
@@ -75,6 +80,7 @@ KIND_FOLDERS = {
     "effects": "effect",
     "brushes": "brush",
     "tools": "tool",
+    "themes": "theme",
 }
 REQUIRED_READMES = (
     "README.md",
@@ -83,6 +89,7 @@ REQUIRED_READMES = (
     "effects/README.md",
     "brushes/README.md",
     "tools/README.md",
+    "themes/README.md",
 )
 LAYER_TAGS = frozenset({
     "shape",
@@ -498,6 +505,88 @@ def add_brush(path, root=ROOT, creator=None, description=None, tags=None, title=
     (folder / "item.json").write_text(json.dumps(info, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     rebuild_index(root)
     return f"brushes/{name}"
+
+
+def theme_colours(path, data, where):
+    found = 0
+    for key, value in data.items():
+        if key in THEME_DEVICES and where == "":
+            if not isinstance(value, dict):
+                raise Rejected(f"{path.name}: {key} must be an object of colours")
+            found += theme_colours(path, value, f"{key}.")
+            continue
+        if key == "name" and where == "":
+            continue
+        if key not in THEME_COLOURS:
+            raise Rejected(f"{path.name}: unknown theme colour {where}{key!r}")
+        if not isinstance(value, str) or not THEME_COLOUR_PATTERN.fullmatch(value):
+            raise Rejected(f"{path.name}: {where}{key} must be a colour like #RRGGBB or #AARRGGBB")
+        found += 1
+    return found
+
+
+def read_theme(path):
+    if not path.is_file():
+        raise Rejected(f"{path} is not a file")
+    size = path.stat().st_size
+    if not 0 < size <= THEME_LIMIT:
+        raise Rejected(f"{path.name} is {size} bytes; a theme must be 1 byte to 64 KB")
+    raw_bytes = path.read_bytes()
+    try:
+        data = json.loads(raw_bytes.decode("utf-8-sig"))
+    except (ValueError, UnicodeDecodeError) as error:
+        raise Rejected(f"{path.name} is not valid JSON ({error})")
+    if not isinstance(data, dict):
+        raise Rejected(f"{path.name}: a theme must be a JSON object")
+    title = data.get("name", "")
+    if not isinstance(title, str) or len(title.strip()) > THEME_NAME_LIMIT:
+        raise Rejected(f"{path.name}: name must be text of at most {THEME_NAME_LIMIT} characters")
+    if theme_colours(path, data, "") == 0:
+        raise Rejected(f"{path.name}: a theme needs at least one colour")
+    return title.strip(), raw_bytes, size, hashlib.sha256(raw_bytes).hexdigest()
+
+
+def is_theme_file(path):
+    try:
+        data = json.loads(path.read_bytes().decode("utf-8-sig"))
+    except (OSError, ValueError, UnicodeDecodeError):
+        return False
+    return isinstance(data, dict) and "id" not in data and "sksl" not in data and any(key in THEME_COLOURS or key in THEME_DEVICES for key in data)
+
+
+def add_theme(path, root=ROOT, creator=None, description=None, tags=None, title=None):
+    theme_title, raw_bytes, size, sha256 = read_theme(path)
+    clean_title = (title or theme_title).strip()
+    if not clean_title or len(clean_title) > TITLE_LIMIT:
+        raise Rejected(f"title must be 1 to {TITLE_LIMIT} characters (give --title when the theme has no name)")
+    clean_creator = (creator or "").strip()
+    if len(clean_creator) > CREATOR_LIMIT:
+        raise Rejected(f"creator is longer than {CREATOR_LIMIT} characters")
+    clean_description = (description or "").strip()
+    if len(clean_description) > DESCRIPTION_LIMIT:
+        raise Rejected(f"description is longer than {DESCRIPTION_LIMIT} characters")
+    clean_tags = parse_tags_argument(tags)
+    themes_dir = root / "themes"
+    themes_dir.mkdir(parents=True, exist_ok=True)
+    name = unique_slug(themes_dir, clean_title)
+    folder = themes_dir / name
+    folder.mkdir(parents=True)
+    item_rel = f"themes/{name}/{name}.json"
+    (root / item_rel).write_bytes(raw_bytes)
+    info = {"kind": "theme", "name": name, "title": clean_title}
+    if clean_creator:
+        info["creator"] = clean_creator
+    if clean_description:
+        info["description"] = clean_description
+    if clean_tags:
+        info["tags"] = clean_tags
+    info["added"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    info["file"] = item_rel
+    info["bytes"] = size
+    info["sha256"] = sha256
+    (folder / "item.json").write_text(json.dumps(info, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    rebuild_index(root)
+    return f"themes/{name}"
 
 
 @functools.lru_cache(maxsize=None)
@@ -928,6 +1017,10 @@ def add_item(path, root=ROOT, creator=None, description=None, tags=None, title=N
         if title is not None or credit is not None or thumbs is not None:
             raise Rejected(f"{path.name}: --title, --credit and --thumbs only apply to effects")
         return add_preset(path, root, creator=creator, description=description, tags=tags)
+    if suffix == ".json" and is_theme_file(path):
+        if credit is not None or thumbs is not None or official or cover is not None or thumbnail is not None:
+            raise Rejected(f"{path.name}: --credit, --thumbs, --official, --cover and --thumbnail do not apply to themes")
+        return add_theme(path, root, creator=creator, description=description, tags=tags, title=title)
     if suffix in (".abmfx", ".json"):
         return add_effect(path, root, creator=creator, description=description, tags=tags, title=title, credit=credit, thumbs=thumbs, official=official, cover=cover, thumbnail=thumbnail)
     if suffix == ".ambrush":
@@ -938,7 +1031,7 @@ def add_item(path, root=ROOT, creator=None, description=None, tags=None, title=N
         if credit is not None or thumbs is not None or official or cover is not None or thumbnail is not None:
             raise Rejected(f"{path.name}: --credit, --thumbs, --official, --cover and --thumbnail do not apply to tools")
         return add_tool(path, root, creator=creator, description=description, tags=tags, title=title)
-    raise Rejected(f"{path.name}: expected a .absproj bundle, an .xml preset, an .abmfx or .json effect, an .ambrush brush, or an .amtool tool")
+    raise Rejected(f"{path.name}: expected a .absproj bundle, an .xml preset, an .abmfx or .json effect, an .ambrush brush, an .amtool tool, or a .json theme")
 
 
 def build_index_data(root=ROOT):
@@ -1049,7 +1142,7 @@ def check_item_metadata(info, expected_kind, folder_prefix, problems):
     if "logo" in info and expected_kind != "tool":
         problems.append(f"{folder_prefix}item.json: logo is only allowed for tools")
 
-    if expected_kind in ("preset", "effect", "brush", "tool"):
+    if expected_kind in ("preset", "effect", "brush", "tool", "theme"):
         for key in ("width", "height", "lengthMs"):
             if key in info:
                 problems.append(f"{folder_prefix}item.json: {key} is only allowed for bundles")
@@ -1083,7 +1176,7 @@ def check_item_folder(root, kind_dir_name, expected_kind, folder, problems):
 
     file_rel = info.get("file")
     preset_bundle = expected_kind == "preset" and isinstance(file_rel, str) and file_rel.endswith(".absproj")
-    limit = (OFFICIAL_EFFECT_LIMIT if info.get("official") is True else EFFECT_LIMIT) if expected_kind == "effect" else PRESET_LIMIT if expected_kind == "preset" and not preset_bundle else BRUSH_LIMIT if expected_kind == "brush" else TOOL_LIMIT if expected_kind == "tool" else BUNDLE_LIMIT
+    limit = (OFFICIAL_EFFECT_LIMIT if info.get("official") is True else EFFECT_LIMIT) if expected_kind == "effect" else PRESET_LIMIT if expected_kind == "preset" and not preset_bundle else BRUSH_LIMIT if expected_kind == "brush" else THEME_LIMIT if expected_kind == "theme" else TOOL_LIMIT if expected_kind == "tool" else BUNDLE_LIMIT
 
     recorded_bytes = info.get("bytes")
     if not is_non_bool_int(recorded_bytes) or recorded_bytes < 0:
@@ -1115,6 +1208,8 @@ def check_item_folder(root, kind_dir_name, expected_kind, folder, problems):
             problems.append(f"{folder_prefix}item.json: brush file must be {folder_prefix}{name}.ambrush")
         elif expected_kind == "tool" and file_rel != f"{folder_prefix}{name}.amtool":
             problems.append(f"{folder_prefix}item.json: tool file must be {folder_prefix}{name}.amtool")
+        elif expected_kind == "theme" and file_rel != f"{folder_prefix}{name}.json":
+            problems.append(f"{folder_prefix}item.json: theme file must be {folder_prefix}{name}.json")
 
         target_file = root / file_rel
         if target_file.parent == folder:
@@ -1141,6 +1236,11 @@ def check_item_folder(root, kind_dir_name, expected_kind, folder, problems):
                         read_preset(target_file)
                     elif read_bundle(target_file)[0] != "preset":
                         problems.append(f"{folder_prefix}: {file_rel} is a project bundle, not a preset")
+                except Rejected as rejected:
+                    problems.append(f"{folder_prefix}: {rejected}")
+            if expected_kind == "theme":
+                try:
+                    read_theme(target_file)
                 except Rejected as rejected:
                     problems.append(f"{folder_prefix}: {rejected}")
             if expected_kind == "brush":
@@ -1183,7 +1283,7 @@ def check_item_folder(root, kind_dir_name, expected_kind, folder, problems):
     has_valid_thumb = False
     if expected_kind == "bundle" and thumb_rel is None:
         problems.append(f"{folder_prefix}item.json: bundles must have a thumbnail")
-    if expected_kind in ("preset", "brush", "tool"):
+    if expected_kind in ("preset", "brush", "tool", "theme"):
         picture = "shows the logo" if expected_kind == "tool" else "draws the picture itself"
         if thumb_rel is not None:
             problems.append(f"{folder_prefix}item.json: {kind_dir_name} have no thumbnail; the app {picture}")
@@ -1745,6 +1845,32 @@ def selftest():
         (root / "brushes/dry-ink/thumb.webp").write_bytes(fake_webp(EFFECT_THUMB_SIDE))
         assert any("brushes have no thumb.webp" in problem for problem in check_repo(root))
         (root / "brushes/dry-ink/thumb.webp").unlink()
+
+        good_theme = root / "night.json"
+        good_theme.write_text(json.dumps({"name": "Night", "TopBar": "#000000", "Accent": "#FFFF8F66", "phone": {"HomeBg": "#000000"}}), encoding="utf-8")
+        assert add_item(good_theme, root, creator="Someone") == "themes/night"
+        theme_info = json.loads((root / "themes/night/item.json").read_text(encoding="utf-8"))
+        assert theme_info["kind"] == "theme" and theme_info["title"] == "Night" and theme_info["file"] == "themes/night/night.json", theme_info
+        assert any(item["kind"] == "theme" and item["file"] == "themes/night/night.json" for item in json.loads((root / "index.json").read_text())["items"])
+        for bad_name, bad_data, expected in (
+            ("bad-colour.json", {"TopBar": "black"}, "must be a colour"),
+            ("unknown-key.json", {"TopBar": "#000000", "Glow": "#FFFFFF"}, "unknown theme colour"),
+            ("no-colours.json", {"name": "Empty"}, "at least one colour"),
+        ):
+            bad_theme = root / bad_name
+            bad_theme.write_text(json.dumps(bad_data), encoding="utf-8")
+            try:
+                read_theme(bad_theme)
+                raise AssertionError(f"{bad_name} was accepted")
+            except Rejected as rejected:
+                assert expected in str(rejected), (bad_name, str(rejected))
+        untitled = root / "untitled.json"
+        untitled.write_text(json.dumps({"TopBar": "#101010"}), encoding="utf-8")
+        try:
+            add_item(untitled, root)
+            raise AssertionError("an untitled theme was accepted without --title")
+        except Rejected as rejected:
+            assert "--title" in str(rejected), str(rejected)
         assert check_repo(root) == []
 
         signed = ROOT / "tools/text-physics/text-physics.amtool"

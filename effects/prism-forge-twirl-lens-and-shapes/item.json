@@ -1,0 +1,73 @@
+{
+ "kind": "effect",
+ "name": "prism-forge-twirl-lens-and-shapes",
+ "title": "Prism Forge Twirl, Lens and Shapes",
+ "creator": "Prism Forge",
+ "tags": [
+  "Distort",
+  "3D"
+ ],
+ "added": "2026-12-20T01:59:23Z",
+ "file": "effects/prism-forge-twirl-lens-and-shapes/prism-forge-twirl-lens-and-shapes.abmfx",
+ "bytes": 12393,
+ "sha256": "f3116ba4f9f280956715831bd4b297dcb7bc29dbc8a178754b2edb69dc37ea99",
+ "contents": [
+  {
+   "id": "prism-forge.clean-light-rays",
+   "name": "Clean Light Rays",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-twirl-lens-and-shapes/thumbs/clean-light-rays.webp",
+   "hero": "effects/prism-forge-twirl-lens-and-shapes/thumbs/clean-light-rays.hero.webp"
+  },
+  {
+   "id": "prism-forge.gomboc-body",
+   "name": "Gömböc Body",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-twirl-lens-and-shapes/thumbs/gomboc-body.webp",
+   "hero": "effects/prism-forge-twirl-lens-and-shapes/thumbs/gomboc-body.hero.webp"
+  },
+  {
+   "id": "prism-forge.hsl-studio",
+   "name": "HSL Studio",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-twirl-lens-and-shapes/thumbs/hsl-studio.webp",
+   "hero": "effects/prism-forge-twirl-lens-and-shapes/thumbs/hsl-studio.hero.webp"
+  },
+  {
+   "id": "prism-forge.lens-fix",
+   "name": "Lens Fix",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-twirl-lens-and-shapes/thumbs/lens-fix.webp",
+   "hero": "effects/prism-forge-twirl-lens-and-shapes/thumbs/lens-fix.hero.webp"
+  },
+  {
+   "id": "prism-forge.oloid-solid",
+   "name": "Oloid Solid",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-twirl-lens-and-shapes/thumbs/oloid-solid.webp",
+   "hero": "effects/prism-forge-twirl-lens-and-shapes/thumbs/oloid-solid.hero.webp"
+  },
+  {
+   "id": "prism-forge.twirl-match",
+   "name": "Twirl Match",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-twirl-lens-and-shapes/thumbs/twirl-match.webp",
+   "hero": "effects/prism-forge-twirl-lens-and-shapes/thumbs/twirl-match.hero.webp"
+  },
+  {
+   "id": "prism-forge.twirl-plus",
+   "name": "Twirl Plus",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-twirl-lens-and-shapes/thumbs/twirl-plus.webp",
+   "hero": "effects/prism-forge-twirl-lens-and-shapes/thumbs/twirl-plus.hero.webp"
+  },
+  {
+   "id": "prism-forge.twirl-ultimate",
+   "name": "Twirl Ultimate",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-twirl-lens-and-shapes/thumbs/twirl-ultimate.webp",
+   "hero": "effects/prism-forge-twirl-lens-and-shapes/thumbs/twirl-ultimate.hero.webp"
+  }
+ ],
+ "cover": "prism-forge.oloid-solid"
+}

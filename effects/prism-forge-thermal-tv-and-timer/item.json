@@ -1,0 +1,45 @@
+{
+ "kind": "effect",
+ "name": "prism-forge-thermal-tv-and-timer",
+ "title": "Prism Forge Thermal, TV and Timer",
+ "creator": "Prism Forge",
+ "tags": [
+  "Retro",
+  "Color"
+ ],
+ "added": "2026-12-20T01:59:23Z",
+ "file": "effects/prism-forge-thermal-tv-and-timer/prism-forge-thermal-tv-and-timer.abmfx",
+ "bytes": 6166,
+ "sha256": "15c6437a0579306c8434546a46e30183736104c6bda1efd6b3fb44b92575229f",
+ "contents": [
+  {
+   "id": "prism-forge.clock-timer",
+   "name": "Clock Timer",
+   "version": 2,
+   "thumbnail": "effects/prism-forge-thermal-tv-and-timer/thumbs/clock-timer.webp",
+   "hero": "effects/prism-forge-thermal-tv-and-timer/thumbs/clock-timer.hero.webp"
+  },
+  {
+   "id": "prism-forge.thermal-vision",
+   "name": "Thermal Vision",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-thermal-tv-and-timer/thumbs/thermal-vision.webp",
+   "hero": "effects/prism-forge-thermal-tv-and-timer/thumbs/thermal-vision.hero.webp"
+  },
+  {
+   "id": "prism-forge.tube-tv",
+   "name": "Tube TV",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-thermal-tv-and-timer/thumbs/tube-tv.webp",
+   "hero": "effects/prism-forge-thermal-tv-and-timer/thumbs/tube-tv.hero.webp"
+  },
+  {
+   "id": "prism-forge.twin-wave",
+   "name": "Twin Wave",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-thermal-tv-and-timer/thumbs/twin-wave.webp",
+   "hero": "effects/prism-forge-thermal-tv-and-timer/thumbs/twin-wave.hero.webp"
+  }
+ ],
+ "cover": "prism-forge.twin-wave"
+}

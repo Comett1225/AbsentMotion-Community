@@ -1,0 +1,122 @@
+{
+ "kind": "effect",
+ "name": "prism-forge-originals",
+ "title": "Prism Forge Originals",
+ "creator": "Prism Forge",
+ "tags": [
+  "Glow",
+  "Stylize"
+ ],
+ "added": "2026-12-20T01:59:22Z",
+ "file": "effects/prism-forge-originals/prism-forge-originals.abmfx",
+ "bytes": 14164,
+ "sha256": "9f38fd2d9053d3387c7b43ea55b1eea022bda8390e1e95a8cf9aa26dad217da2",
+ "contents": [
+  {
+   "id": "prism-forge.aurora-overlay",
+   "name": "Aurora Overlay",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-originals/thumbs/aurora-overlay.webp",
+   "hero": "effects/prism-forge-originals/thumbs/aurora-overlay.hero.webp"
+  },
+  {
+   "id": "prism-forge.color-pop",
+   "name": "Color Pop",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-originals/thumbs/color-pop.webp",
+   "hero": "effects/prism-forge-originals/thumbs/color-pop.hero.webp"
+  },
+  {
+   "id": "prism-forge.crystal-cells",
+   "name": "Crystal Cells",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-originals/thumbs/crystal-cells.webp",
+   "hero": "effects/prism-forge-originals/thumbs/crystal-cells.hero.webp"
+  },
+  {
+   "id": "prism-forge.depth-parallax",
+   "name": "Depth Parallax",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-originals/thumbs/depth-parallax.webp",
+   "hero": "effects/prism-forge-originals/thumbs/depth-parallax.hero.webp"
+  },
+  {
+   "id": "prism-forge.digital-glitch",
+   "name": "Digital Glitch",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-originals/thumbs/digital-glitch.webp",
+   "hero": "effects/prism-forge-originals/thumbs/digital-glitch.hero.webp"
+  },
+  {
+   "id": "prism-forge.halftone-pro",
+   "name": "Halftone Pro",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-originals/thumbs/halftone-pro.webp",
+   "hero": "effects/prism-forge-originals/thumbs/halftone-pro.hero.webp"
+  },
+  {
+   "id": "prism-forge.lens-flare-pro",
+   "name": "Lens Flare Pro",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-originals/thumbs/lens-flare-pro.webp",
+   "hero": "effects/prism-forge-originals/thumbs/lens-flare-pro.hero.webp"
+  },
+  {
+   "id": "prism-forge.lens-fringe",
+   "name": "Lens Fringe",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-originals/thumbs/lens-fringe.webp",
+   "hero": "effects/prism-forge-originals/thumbs/lens-fringe.hero.webp"
+  },
+  {
+   "id": "prism-forge.matte-fade",
+   "name": "Matte Fade",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-originals/thumbs/matte-fade.webp",
+   "hero": "effects/prism-forge-originals/thumbs/matte-fade.hero.webp"
+  },
+  {
+   "id": "prism-forge.neon-edges",
+   "name": "Neon Edges",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-originals/thumbs/neon-edges.webp",
+   "hero": "effects/prism-forge-originals/thumbs/neon-edges.hero.webp"
+  },
+  {
+   "id": "prism-forge.pixel-blocks",
+   "name": "Pixel Blocks",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-originals/thumbs/pixel-blocks.webp",
+   "hero": "effects/prism-forge-originals/thumbs/pixel-blocks.hero.webp"
+  },
+  {
+   "id": "prism-forge.posterize-levels",
+   "name": "Posterize Levels",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-originals/thumbs/posterize-levels.webp",
+   "hero": "effects/prism-forge-originals/thumbs/posterize-levels.hero.webp"
+  },
+  {
+   "id": "prism-forge.soft-bloom",
+   "name": "Soft Bloom",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-originals/thumbs/soft-bloom.webp",
+   "hero": "effects/prism-forge-originals/thumbs/soft-bloom.hero.webp"
+  },
+  {
+   "id": "prism-forge.vignette-soft",
+   "name": "Soft Vignette",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-originals/thumbs/vignette-soft.webp",
+   "hero": "effects/prism-forge-originals/thumbs/vignette-soft.hero.webp"
+  },
+  {
+   "id": "prism-forge.zoom-streaks",
+   "name": "Zoom Streaks",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-originals/thumbs/zoom-streaks.webp",
+   "hero": "effects/prism-forge-originals/thumbs/zoom-streaks.hero.webp"
+  }
+ ],
+ "cover": "prism-forge.digital-glitch"
+}

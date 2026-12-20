@@ -1,0 +1,16 @@
+{
+ "kind": "theme",
+ "name": "amoled-black",
+ "title": "AMOLED Black",
+ "creator": "AbsentMotion",
+ "description": "Pure black backgrounds for OLED screens, with the AbsentMotion orange accent. Saves battery on phones with an OLED display.",
+ "tags": [
+  "Dark",
+  "Black",
+  "OLED"
+ ],
+ "added": "2026-12-20T01:58:54Z",
+ "file": "themes/amoled-black/amoled-black.json",
+ "bytes": 1561,
+ "sha256": "399af19dad9b1b05573c8233883a2ddc210942a4e8671447843420d10c1c70e6"
+}

@@ -1,0 +1,31 @@
+{
+ "kind": "bundle",
+ "name": "free-mixtape-kaiser-intro",
+ "title": "free mixtape kaiser intro",
+ "tags": [
+  "Edit",
+  "Preset",
+  "Intro"
+ ],
+ "creator": "eshzyne",
+ "madeWith": "5.6.3",
+ "width": 1080,
+ "height": 1080,
+ "fps": 90,
+ "lengthMs": 25913,
+ "thumbnailMs": 3355,
+ "effects": [
+  "absent.motionblur",
+  "absent.oscillate",
+  "absent.radialwipe",
+  "absent.scaleassist",
+  "absent.tiles",
+  "absent.wipe"
+ ],
+ "licence": "CC BY 4.0",
+ "added": "2026-12-20T01:58:58Z",
+ "file": "bundles/free-mixtape-kaiser-intro/free-mixtape-kaiser-intro.absproj",
+ "bytes": 12697283,
+ "sha256": "abc674db4d764311aae812d244ac2d51110f983bf79f1de5fa47433fbbeb3108",
+ "thumbnail": "bundles/free-mixtape-kaiser-intro/thumb.webp"
+}

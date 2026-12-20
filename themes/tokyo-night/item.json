@@ -1,0 +1,14 @@
+{
+ "kind": "theme",
+ "name": "tokyo-night",
+ "title": "Tokyo Night",
+ "description": "Deep blue and purple, based on the Tokyo Night colour scheme.",
+ "tags": [
+  "Dark",
+  "Blue"
+ ],
+ "added": "2026-12-20T01:58:54Z",
+ "file": "themes/tokyo-night/tokyo-night.json",
+ "bytes": 1626,
+ "sha256": "6aa4b7a06d58ae126b2de920d8a495d06b9a987c5929a7b6686d8d8cf93abce5"
+}

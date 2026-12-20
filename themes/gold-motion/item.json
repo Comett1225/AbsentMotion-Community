@@ -1,0 +1,14 @@
+{
+ "kind": "theme",
+ "name": "gold-motion",
+ "title": "Gold Motion",
+ "description": "Near-black panels with gold highlights.",
+ "tags": [
+  "Dark",
+  "Gold"
+ ],
+ "added": "2026-12-20T01:58:54Z",
+ "file": "themes/gold-motion/gold-motion.json",
+ "bytes": 1599,
+ "sha256": "5ea76e0609e20492d43161daba5d1da0d1d918d5cede6c458a3c2cebf00a41c1"
+}

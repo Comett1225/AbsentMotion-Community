@@ -1,0 +1,26 @@
+{
+ "kind": "bundle",
+ "name": "something-wave-animation",
+ "title": "Something Wave Animation",
+ "description": "This is ever of Wave Warp on AbsentMotion!",
+ "tags": [
+  "Edit",
+  "Effects"
+ ],
+ "creator": "HITCC2K",
+ "madeWith": "5.6.0",
+ "width": 1920,
+ "height": 1080,
+ "fps": 60,
+ "lengthMs": 13132,
+ "thumbnailMs": 6566,
+ "effects": [
+  "user.ultra-motion.warp-waves-2"
+ ],
+ "licence": "CC BY 4.0",
+ "added": "2026-12-20T01:58:58Z",
+ "file": "bundles/something-wave-animation/something-wave-animation.absproj",
+ "bytes": 3268916,
+ "sha256": "9cfd446f1322e9959207733ef32df9c531c54d6e0c833d7da335718e2e66e6be",
+ "thumbnail": "bundles/something-wave-animation/thumb.webp"
+}

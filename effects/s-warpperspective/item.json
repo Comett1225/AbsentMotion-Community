@@ -1,0 +1,20 @@
+{
+ "kind": "effect",
+ "name": "s-warpperspective",
+ "title": "S_WarpPerspective",
+ "creator": "Custom",
+ "description": "3D perspective projection warp with latitude, swing, roll, telephoto lens, zoom and texture wrapping.",
+ "added": "2026-12-20T01:59:05Z",
+ "file": "effects/s-warpperspective/s-warpperspective.json",
+ "bytes": 3726,
+ "sha256": "3e5966d1d077c0b21380ad58987f64ea6da0ee1f26e878413194529676551134",
+ "contents": [
+  {
+   "id": "custom.s-warp-perspective",
+   "name": "S_WarpPerspective",
+   "version": 1,
+   "thumbnail": "effects/s-warpperspective/thumbs/s-warp-perspective.webp",
+   "hero": "effects/s-warpperspective/thumbs/s-warp-perspective.hero.webp"
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "kind": "effect",
+ "name": "notso3d-perceptions",
+ "title": "NotSo3D Perceptions",
+ "creator": "Soul (edited by MunaAlaneme)",
+ "description": "3D perception effect: rotate and position the layer as a tiled plane in 3D space.",
+ "added": "2026-12-20T01:59:05Z",
+ "file": "effects/notso3d-perceptions/notso3d-perceptions.json",
+ "bytes": 3131,
+ "sha256": "397d1db797ddbc3c8e58190a2407b41d68593f07e0fabe2b6e63525cdcc2fb79",
+ "contents": [
+  {
+   "id": "soul-edited-by-munaalaneme.notso3d-perceptions",
+   "name": "NotSo3D Perceptions",
+   "version": 1,
+   "thumbnail": "effects/notso3d-perceptions/thumbs/notso3d-perceptions.webp",
+   "hero": "effects/notso3d-perceptions/thumbs/notso3d-perceptions.hero.webp"
+  }
+ ]
+}

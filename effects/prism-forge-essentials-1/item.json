@@ -1,0 +1,144 @@
+{
+ "kind": "effect",
+ "name": "prism-forge-essentials-1",
+ "title": "Prism Forge Essentials 1",
+ "creator": "Prism Forge",
+ "tags": [
+  "Color",
+  "Distort"
+ ],
+ "added": "2026-12-20T01:59:22Z",
+ "file": "effects/prism-forge-essentials-1/prism-forge-essentials-1.abmfx",
+ "bytes": 46784,
+ "sha256": "6eec4ebe79fdb46b01cf1ca0148b733e04fe4f22a573c1e2609649c6d7842aff",
+ "contents": [
+  {
+   "id": "prism-forge.bezier-curve",
+   "name": "Bezier Curve",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-essentials-1/thumbs/bezier-curve.webp",
+   "hero": "effects/prism-forge-essentials-1/thumbs/bezier-curve.hero.webp"
+  },
+  {
+   "id": "prism-forge.color-correction",
+   "name": "Color Correction",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-essentials-1/thumbs/color-correction.webp",
+   "hero": "effects/prism-forge-essentials-1/thumbs/color-correction.hero.webp"
+  },
+  {
+   "id": "prism-forge.cylinder-lens",
+   "name": "Cylinder Lens",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-essentials-1/thumbs/cylinder-lens.webp",
+   "hero": "effects/prism-forge-essentials-1/thumbs/cylinder-lens.hero.webp"
+  },
+  {
+   "id": "prism-forge.festival-glow",
+   "name": "Festival Glow",
+   "version": 1,
+   "minVersion": 63,
+   "thumbnail": "effects/prism-forge-essentials-1/thumbs/festival-glow.webp",
+   "hero": "effects/prism-forge-essentials-1/thumbs/festival-glow.hero.webp"
+  },
+  {
+   "id": "prism-forge.gradient-map",
+   "name": "Gradient Map",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-essentials-1/thumbs/gradient-map.webp",
+   "hero": "effects/prism-forge-essentials-1/thumbs/gradient-map.hero.webp"
+  },
+  {
+   "id": "prism-forge.hsl-adjust",
+   "name": "HSL Adjust",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-essentials-1/thumbs/hsl-adjust.webp",
+   "hero": "effects/prism-forge-essentials-1/thumbs/hsl-adjust.hero.webp"
+  },
+  {
+   "id": "prism-forge.mirror-split",
+   "name": "Mirror Split",
+   "version": 2,
+   "thumbnail": "effects/prism-forge-essentials-1/thumbs/mirror-split.webp",
+   "hero": "effects/prism-forge-essentials-1/thumbs/mirror-split.hero.webp"
+  },
+  {
+   "id": "prism-forge.ripple-warp",
+   "name": "Ripple Warp",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-essentials-1/thumbs/ripple-warp.webp",
+   "hero": "effects/prism-forge-essentials-1/thumbs/ripple-warp.hero.webp"
+  },
+  {
+   "id": "prism-forge.simple-brightness",
+   "name": "Brightness Level",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-essentials-1/thumbs/simple-brightness.webp",
+   "hero": "effects/prism-forge-essentials-1/thumbs/simple-brightness.hero.webp"
+  },
+  {
+   "id": "prism-forge.simple-contrast",
+   "name": "Contrast Level",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-essentials-1/thumbs/simple-contrast.webp",
+   "hero": "effects/prism-forge-essentials-1/thumbs/simple-contrast.hero.webp"
+  },
+  {
+   "id": "prism-forge.simple-gamma",
+   "name": "Gamma Level",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-essentials-1/thumbs/simple-gamma.webp",
+   "hero": "effects/prism-forge-essentials-1/thumbs/simple-gamma.hero.webp"
+  },
+  {
+   "id": "prism-forge.simple-hue",
+   "name": "Hue Level",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-essentials-1/thumbs/simple-hue.webp",
+   "hero": "effects/prism-forge-essentials-1/thumbs/simple-hue.hero.webp"
+  },
+  {
+   "id": "prism-forge.simple-saturation",
+   "name": "Saturation Level",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-essentials-1/thumbs/simple-saturation.webp",
+   "hero": "effects/prism-forge-essentials-1/thumbs/simple-saturation.hero.webp"
+  },
+  {
+   "id": "prism-forge.simple-temperature",
+   "name": "Temperature Level",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-essentials-1/thumbs/simple-temperature.webp",
+   "hero": "effects/prism-forge-essentials-1/thumbs/simple-temperature.hero.webp"
+  },
+  {
+   "id": "prism-forge.sine-wave",
+   "name": "Sine Wave",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-essentials-1/thumbs/sine-wave.webp",
+   "hero": "effects/prism-forge-essentials-1/thumbs/sine-wave.hero.webp"
+  },
+  {
+   "id": "prism-forge.twirl-swirl",
+   "name": "Twirl Swirl",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-essentials-1/thumbs/twirl-swirl.webp",
+   "hero": "effects/prism-forge-essentials-1/thumbs/twirl-swirl.hero.webp"
+  },
+  {
+   "id": "prism-forge.water-ripple",
+   "name": "Water Ripple",
+   "version": 2,
+   "thumbnail": "effects/prism-forge-essentials-1/thumbs/water-ripple.webp",
+   "hero": "effects/prism-forge-essentials-1/thumbs/water-ripple.hero.webp"
+  },
+  {
+   "id": "prism-forge.wave-warp-2",
+   "name": "Wave Warp 2.0",
+   "version": 2,
+   "thumbnail": "effects/prism-forge-essentials-1/thumbs/wave-warp-2.webp",
+   "hero": "effects/prism-forge-essentials-1/thumbs/wave-warp-2.hero.webp"
+  }
+ ],
+ "cover": "prism-forge.sine-wave"
+}

@@ -1,6 +1,6 @@
 # AbsentMotion Community
 
-Things people made with [AbsentMotion](https://github.com/Comett1225/AbsentMotion): project bundles, layer presets, effects, drawing brushes and custom tools.
+Things people made with [AbsentMotion](https://github.com/Comett1225/AbsentMotion): project bundles, layer presets, effects, drawing brushes, custom tools and colour themes.
 
 **Share your own: [send it with the Community form](https://forms.gle/Xyn4TiKNJ9kUPQ7x8).** Upload the file to any file hosting website (an anonymous one, Google Drive or MEGA) and paste the link in the form.
 
@@ -17,6 +17,8 @@ A preset goes into **My Presets** instead of opening as a project. An effect goe
 
 Brushes are in the drawing tools instead (AbsentMotion 5.5 or later): pick the **Brush** tool, open its settings, tap **Brush type**, **More brushes…** and **Community**. See [brushes/README.md](brushes/README.md).
 
+Themes are in **Home > Community > Themes**: tap a theme and tap **Apply**. See [themes/README.md](themes/README.md).
+
 Tools are in **Home > Community > Tools** (AbsentMotion 5.5 or later): tap a tool and tap **Add**. Tools can't be added from a file in normal builds of the app. See [tools/README.md](tools/README.md).
 
 ## Sharing your own
@@ -26,9 +28,10 @@ Only the maintainer adds items to this repository. Everything is checked by a pe
 - For a project bundle, open your project in AbsentMotion, go to **Export**, tap the arrow next to **Project Bundle**, and choose **Community bundle**.
 - For a preset, go to **Home > Templates > My Presets**, open the preset's menu, and tap **Share to Community**. This saves a preset bundle: an `.absproj` file with the preset on its placeholder picture or video.
 - Upload the `.absproj` file to any file hosting website: an anonymous one works, and so do Google Drive and MEGA. Anyone with the link must be able to download it.
-- Paste the link in the [Community form](https://forms.gle/Xyn4TiKNJ9kUPQ7x8) (also at the top of the Community tab in the app) and choose Project, Preset, Effect or Tool.
+- Paste the link in the [Community form](https://forms.gle/Xyn4TiKNJ9kUPQ7x8) (also at the top of the Community tab in the app) and choose Project, Preset, Effect, Tool or Theme.
 - To make an effect, read [effects/README.md](effects/README.md): it explains the effect file, its settings and its shader, with an example.
 - To make a brush, read [brushes/README.md](brushes/README.md): it explains the `.ambrush` file, its settings and its pictures.
+- To make a theme, open **Settings > Select your theme > Create theme…**, tap **Export** and send the `.json` file. See [themes/README.md](themes/README.md).
 - To make a tool, read [tools/README.md](tools/README.md). Choose **Tool** in the form and send the tool's folder, or an unsigned `.amtool` made with `java tools/ToolPack.java pack <folder> <out.amtool>` in the AbsentMotion repository. The maintainer checks and signs every tool before it appears.
 
 ## Rules
@@ -50,6 +53,7 @@ Every picture in the Community tab shows the item itself.
 - A bundle's picture is a frame of its own project. The creator picks the moment and the square when exporting the Community bundle, and `scripts/community.py` copies that picture out of the bundle.
 - A preset has no picture file. The app draws the preset itself on its placeholder and shows its most visible moment.
 - A brush has no picture file either. The app draws a sample stroke with the brush.
+- A theme has no picture file either. The app draws a preview with the theme's colours.
 - A tool's picture is its logo: `logo.svg`, copied out of the package.
 - Every effect has two pictures of its own in the item's `thumbs` folder, named after the effect's `id`:
 

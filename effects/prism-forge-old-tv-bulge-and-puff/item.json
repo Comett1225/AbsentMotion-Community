@@ -1,0 +1,52 @@
+{
+ "kind": "effect",
+ "name": "prism-forge-old-tv-bulge-and-puff",
+ "title": "Prism Forge Old TV, Bulge and Puff",
+ "creator": "Prism Forge",
+ "tags": [
+  "Retro",
+  "Distort"
+ ],
+ "added": "2026-12-20T01:59:22Z",
+ "file": "effects/prism-forge-old-tv-bulge-and-puff/prism-forge-old-tv-bulge-and-puff.abmfx",
+ "bytes": 9195,
+ "sha256": "b7eec461a2ed5bb14292cb5d043d4dd5e9b09a5bb1b8e3a3e315227162c2188b",
+ "contents": [
+  {
+   "id": "prism-forge.bulge-lens-bcc",
+   "name": "Bulge Lens BCC",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-old-tv-bulge-and-puff/thumbs/bulge-lens-bcc.webp",
+   "hero": "effects/prism-forge-old-tv-bulge-and-puff/thumbs/bulge-lens-bcc.hero.webp"
+  },
+  {
+   "id": "prism-forge.old-tv-repair",
+   "name": "Old TV Repair",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-old-tv-bulge-and-puff/thumbs/old-tv-repair.webp",
+   "hero": "effects/prism-forge-old-tv-bulge-and-puff/thumbs/old-tv-repair.hero.webp"
+  },
+  {
+   "id": "prism-forge.puff-warp-ultimate",
+   "name": "Puff Warp Ultimate",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-old-tv-bulge-and-puff/thumbs/puff-warp-ultimate.webp",
+   "hero": "effects/prism-forge-old-tv-bulge-and-puff/thumbs/puff-warp-ultimate.hero.webp"
+  },
+  {
+   "id": "prism-forge.swinging-spiral",
+   "name": "Swinging Spiral",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-old-tv-bulge-and-puff/thumbs/swinging-spiral.webp",
+   "hero": "effects/prism-forge-old-tv-bulge-and-puff/thumbs/swinging-spiral.hero.webp"
+  },
+  {
+   "id": "prism-forge.timecode-overlay",
+   "name": "Timecode Overlay",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-old-tv-bulge-and-puff/thumbs/timecode-overlay.webp",
+   "hero": "effects/prism-forge-old-tv-bulge-and-puff/thumbs/timecode-overlay.hero.webp"
+  }
+ ],
+ "cover": "prism-forge.swinging-spiral"
+}

@@ -1,0 +1,45 @@
+{
+ "kind": "effect",
+ "name": "prism-forge-lab-film-and-chroma",
+ "title": "Prism Forge Lab, Film and Chroma",
+ "creator": "Prism Forge",
+ "tags": [
+  "Color",
+  "Film"
+ ],
+ "added": "2026-12-20T01:59:22Z",
+ "file": "effects/prism-forge-lab-film-and-chroma/prism-forge-lab-film-and-chroma.abmfx",
+ "bytes": 4335,
+ "sha256": "9701421b050ddc211ba18c9e715e93bd14b4d39a8775c0a1ca8ec2ee00cde46c",
+ "contents": [
+  {
+   "id": "prism-forge.center-pinch-filter",
+   "name": "Center Pinch Filter",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-lab-film-and-chroma/thumbs/center-pinch-filter.webp",
+   "hero": "effects/prism-forge-lab-film-and-chroma/thumbs/center-pinch-filter.hero.webp"
+  },
+  {
+   "id": "prism-forge.chroma-blur",
+   "name": "Chroma Blur",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-lab-film-and-chroma/thumbs/chroma-blur.webp",
+   "hero": "effects/prism-forge-lab-film-and-chroma/thumbs/chroma-blur.hero.webp"
+  },
+  {
+   "id": "prism-forge.lab-adjust",
+   "name": "Lab Adjust",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-lab-film-and-chroma/thumbs/lab-adjust.webp",
+   "hero": "effects/prism-forge-lab-film-and-chroma/thumbs/lab-adjust.hero.webp"
+  },
+  {
+   "id": "prism-forge.old-film",
+   "name": "Old Film",
+   "version": 1,
+   "thumbnail": "effects/prism-forge-lab-film-and-chroma/thumbs/old-film.webp",
+   "hero": "effects/prism-forge-lab-film-and-chroma/thumbs/old-film.hero.webp"
+  }
+ ],
+ "cover": "prism-forge.old-film"
+}
