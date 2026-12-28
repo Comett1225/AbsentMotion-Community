@@ -1,0 +1,16 @@
+{
+ "kind": "preset",
+ "name": "hard-shake",
+ "title": "Hard Shake",
+ "description": "a challenging shake hard perfect for intense moments",
+ "tags": [
+  "Shake",
+  "Effects",
+  "Preset"
+ ],
+ "creator": "Zero",
+ "added": "2026-12-28T13:47:23Z",
+ "file": "presets/hard-shake/hard-shake.absproj",
+ "bytes": 83811,
+ "sha256": "a4a1b90c851984f910e89a4577ed0e2a52ac60e45cee64e3a2f509bb7c97aaab"
+}
